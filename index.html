@@ -190,7 +190,9 @@
     </header>
     <div class="sheet-body">
       <figure class="sheet-figure" data-sheet-figure>
-        <img data-sheet-img src="" alt="" width="304" height="228" decoding="async">
+        <!-- sin src: lo completa el JS al abrir la ficha. Un src="" vacío hace
+             que el navegador vuelva a pedir la propia página. -->
+        <img data-sheet-img alt="" width="304" height="228" decoding="async">
       </figure>
       <p class="sheet-kicker" data-sheet-cat></p>
       <h2 class="sheet-title" id="sheet-title" data-sheet-name></h2>
