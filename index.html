@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>MUTAR · Carta</title>
+<meta name="description" content="Carta digital de MUTAR, café y cocina en San Guillermo, Santa Fe. Mirá el menú completo desde tu mesa.">
+<meta name="theme-color" content="#F6F1E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F6F1E9">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://mutar.com.ar/">
+
+<!-- Open Graph / redes -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MUTAR">
+<meta property="og:title" content="MUTAR · Carta">
+<meta property="og:description" content="Café y cocina en San Guillermo, Santa Fe. Mirá la carta completa.">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://mutar.com.ar/">
+<meta property="og:image" content="assets/images/hero-local.svg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/favicon.svg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap">
+
+<link rel="stylesheet" href="styles.css?v=20260825">
+</head>
+
+<body>
+
+<a class="skip-link" href="#carta">Ir a la carta</a>
+
+<!-- ══════════════════════════════════════════════════════════════
+     BARRA SUPERIOR — logo + accesos rápidos
+     ══════════════════════════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#inicio" aria-label="MUTAR, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" focusable="false">
+          <circle cx="32" cy="32" r="31" fill="currentColor"/>
+          <path d="M19 43V21.6c0-.5.6-.7.9-.3L31.5 36c.25.32.75.32 1 0l11.6-14.7c.3-.4.9-.18.9.3V43"
+                stroke="#FFF9F2" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">MUTAR</span>
+    </a>
+
+    <nav class="topbar-actions" aria-label="Accesos rápidos">
+      <a class="icon-btn" data-link="instagram" href="#" target="_blank" rel="noopener noreferrer"
+         aria-label="Instagram de MUTAR" title="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3" y="3" width="18" height="18" rx="5.4"/>
+          <circle cx="12" cy="12" r="4.1"/>
+          <circle cx="17.4" cy="6.6" r="1.25" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+      <a class="icon-btn" data-link="maps" href="#" target="_blank" rel="noopener noreferrer"
+         aria-label="Cómo llegar a MUTAR" title="Cómo llegar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 21.2s7-6.1 7-11.2a7 7 0 1 0-14 0c0 5.1 7 11.2 7 11.2z"/>
+          <circle cx="12" cy="10" r="2.6"/>
+        </svg>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- Aviso visible sólo mientras la carta tenga datos de ejemplo.
+     Se apaga poniendo MODO_DEMO = false en script.js -->
+<div class="demo-note" data-demo-note hidden>
+  <p><strong>Carta de ejemplo:</strong> productos y precios provisorios.</p>
+</div>
+
+<main id="inicio">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       PORTADA — compacta, deja los productos a un scroll de distancia
+       ══════════════════════════════════════════════════════════════ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-img" src="assets/images/hero-local.svg" alt=""
+         width="1200" height="720" fetchpriority="high" decoding="async">
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-body">
+      <p class="hero-kicker" data-open-state>Café y cocina · San Guillermo</p>
+      <h1 class="hero-title" id="hero-title">¿Qué tenés ganas<br><em>de pedir hoy?</em></h1>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       BUSCADOR + FILTROS
+       ══════════════════════════════════════════════════════════════ -->
+  <section class="finder" aria-label="Buscar en la carta">
+    <div class="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+      </svg>
+      <label class="sr-only" for="q">Buscar en la carta</label>
+      <input id="q" type="search" data-search
+             placeholder="¿Qué tenés ganas de comer o tomar?"
+             autocomplete="off" autocorrect="off" spellcheck="false"
+             enterkeyhint="search" inputmode="search">
+      <button class="search-clear" type="button" data-search-clear aria-label="Borrar búsqueda" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="filters" data-filters role="group" aria-label="Filtros rápidos"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       CATEGORÍAS — barra horizontal pegajosa
+       ══════════════════════════════════════════════════════════════ -->
+  <nav class="catbar" aria-label="Categorías de la carta">
+    <div class="catbar-scroll" data-catbar></div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       FAVORITOS — destacados con foto
+       ══════════════════════════════════════════════════════════════ -->
+  <section class="picks" data-picks aria-labelledby="picks-title" hidden>
+    <div class="section-head">
+      <h2 class="section-title" id="picks-title">Favoritos de MUTAR</h2>
+      <p class="section-sub">Lo que más sale de la barra y la cocina.</p>
+    </div>
+    <ul class="picks-rail" data-picks-rail></ul>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       CARTA — secciones por categoría (las arma script.js)
+       ══════════════════════════════════════════════════════════════ -->
+  <div id="carta" data-menu></div>
+
+  <!-- Resultados de búsqueda / filtro -->
+  <section class="results" data-results hidden aria-labelledby="results-title">
+    <div class="section-head">
+      <h2 class="section-title" id="results-title">Resultados</h2>
+      <p class="section-sub" data-results-count role="status"></p>
+    </div>
+    <ul class="items" data-results-list></ul>
+    <div class="empty" data-empty hidden>
+      <p class="empty-title">No encontramos nada con eso.</p>
+      <p class="empty-sub">Probá con otra palabra: “tostado”, “frío”, “medialuna”.</p>
+      <button class="btn" type="button" data-reset>Ver toda la carta</button>
+    </div>
+  </section>
+
+  <noscript>
+    <section class="noscript">
+      <p><strong>Activá JavaScript para ver la carta completa.</strong></p>
+      <p>También podés escribirnos por Instagram o acercarte al local; los datos están al pie de esta página.</p>
+    </section>
+  </noscript>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PIE — datos reales del local
+     ══════════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <p class="footer-brand">MUTAR</p>
+  <p class="footer-line" data-foot="direccion"></p>
+  <p class="footer-line" data-foot="horarios"></p>
+
+  <div class="footer-actions">
+    <a class="btn btn-ghost" data-link="maps" href="#" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
+    <a class="btn btn-ghost" data-link="instagram" href="#" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <a class="btn btn-ghost" data-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+  </div>
+
+  <p class="footer-fine">Los precios pueden variar. Consultá en el local por opciones sin TACC.</p>
+</footer>
+
+<!-- Volver arriba -->
+<button class="to-top" type="button" data-to-top aria-label="Volver arriba" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<!-- ══════════════════════════════════════════════════════════════
+     FICHA DE PRODUCTO — bottom sheet
+     ══════════════════════════════════════════════════════════════ -->
+<dialog class="sheet" data-sheet aria-labelledby="sheet-title">
+  <article class="sheet-card">
+    <header class="sheet-grab" data-sheet-grab>
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <button class="sheet-close" type="button" data-sheet-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="sheet-body">
+      <figure class="sheet-figure" data-sheet-figure>
+        <img data-sheet-img src="" alt="" width="304" height="228" decoding="async">
+      </figure>
+      <p class="sheet-kicker" data-sheet-cat></p>
+      <h2 class="sheet-title" id="sheet-title" data-sheet-name></h2>
+      <p class="sheet-desc" data-sheet-desc></p>
+      <ul class="tags" data-sheet-tags></ul>
+      <p class="sheet-note" data-sheet-note hidden></p>
+      <p class="sheet-price" data-sheet-price></p>
+    </div>
+  </article>
+</dialog>
+
+<script defer src="script.js?v=20260825"></script>
+</body>
+</html>

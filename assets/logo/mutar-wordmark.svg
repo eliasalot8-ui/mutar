@@ -1,0 +1,12 @@
+<!--
+  PROVISIONAL — no es el logotipo oficial de MUTAR.
+  Reemplazar por el archivo original manteniendo el nombre "mutar-wordmark.svg".
+  Ideal: SVG horizontal con el texto ya convertido a trazados (sin fuentes vinculadas).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 48" role="img" aria-labelledby="mutar-wordmark-title">
+  <title id="mutar-wordmark-title">MUTAR</title>
+  <text x="0" y="34"
+        font-family="Fraunces, Georgia, 'Times New Roman', serif"
+        font-size="34" font-weight="600" letter-spacing="9.5"
+        fill="currentColor">MUTAR</text>
+</svg>

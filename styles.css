@@ -1,0 +1,787 @@
+@charset "UTF-8";
+/* ==========================================================================
+   MUTAR · Carta digital
+   --------------------------------------------------------------------------
+   Orden del archivo:
+     1. Tokens de marca        6. Categorías (barra pegajosa)
+     2. Reset y base           7. Favoritos (destacados)
+     3. Utilidades             8. Carta (secciones + filas)
+     4. Barra superior         9. Ficha de producto (bottom sheet)
+     5. Portada y buscador    10. Pie, volver arriba, responsive
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. TOKENS DE MARCA
+   --------------------------------------------------------------------------
+   ⚠️  PALETA PROVISORIA. No es la identidad verificada de MUTAR: se eligió una
+   familia cálida de cafetería a la espera de los colores oficiales.
+   Para adaptarla, alcanza con editar los seis valores de "marca" de abajo.
+   ========================================================================== */
+:root {
+  /* — marca — */
+  --c-crema:    #F6F1E9;   /* fondo general, papel cálido */
+  --c-papel:    #FFFCF7;   /* superficies elevadas */
+  --c-tinta:    #241E19;   /* texto principal, negro cálido */
+  --c-tostado:  #A9502F;   /* acento: terracota / café tostado */
+  --c-oliva:    #5C6B4B;   /* acento secundario, etiquetas */
+  --c-arena:    #E7DECE;   /* separadores suaves, chips */
+
+  /* — derivados (normalmente no hace falta tocarlos) — */
+  --c-tinta-2:  #5B5147;
+  --c-tinta-3:  #74695D;   /* atenuado, pero cumple AA (4.76:1 sobre crema) */
+  --c-linea:    rgba(36, 30, 25, .12);
+  --c-linea-2:  rgba(36, 30, 25, .07);
+  --c-sobre-acento: #FFF6EF;
+  --c-tostado-suave: rgba(169, 80, 47, .10);
+
+  /* — tipografía — */
+  --f-titulo: "Fraunces", Georgia, "Times New Roman", serif;
+  --f-texto:  "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* — ritmo — */
+  --sp-1: .25rem;  --sp-2: .5rem;   --sp-3: .75rem;  --sp-4: 1rem;
+  --sp-5: 1.25rem; --sp-6: 1.5rem;  --sp-7: 2rem;    --sp-8: 3rem;
+  --pad: 1.125rem;                      /* margen lateral en móvil */
+  --ancho: 46rem;                       /* ancho máximo de lectura */
+
+  /* — formas — */
+  --r-sm: .625rem; --r-md: .875rem; --r-lg: 1.25rem; --r-xl: 1.75rem;
+  --r-pill: 999px;
+
+  /* — profundidad (contenida a propósito) — */
+  --sh-1: 0 1px 2px rgba(36, 30, 25, .05);
+  --sh-2: 0 10px 28px -18px rgba(36, 30, 25, .38);
+  --sh-3: 0 -12px 40px -14px rgba(36, 30, 25, .28);
+
+  /* — movimiento — */
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --ease-soft: cubic-bezier(.25, .46, .45, .94);
+
+  /* — alturas pegajosas — */
+  --h-topbar: 52px;
+  --h-catbar: 48px;
+  --h-stick: calc(var(--h-topbar) + var(--h-catbar));
+
+  color-scheme: light;
+}
+
+
+/* ==========================================================================
+   2. RESET Y BASE
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;                      /* 'clip' no rompe position: sticky */
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100svh;
+  background: var(--c-crema);
+  color: var(--c-tinta);
+  font-family: var(--f-texto);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  padding-bottom: calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; padding: 0; }
+p { text-wrap: pretty; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+
+::selection { background: var(--c-tostado); color: var(--c-sobre-acento); }
+
+:focus-visible {
+  outline: 2px solid var(--c-tostado);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+
+/* Sólo bloqueamos lo verdaderamente intrusivo: los micro-movimientos se
+   mantienen porque Windows activa reduce-motion por defecto en muchos equipos
+   y dejaría la carta completamente inerte. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-img { animation: none; }
+}
+
+
+/* ==========================================================================
+   3. UTILIDADES
+   ========================================================================== */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed; top: -100px; left: var(--sp-3); z-index: 100;
+  padding: .7rem 1.1rem; border-radius: var(--r-sm);
+  background: var(--c-tinta); color: var(--c-crema); font-weight: 500;
+}
+.skip-link:focus { top: calc(var(--sp-3) + env(safe-area-inset-top)); }
+
+.wrap { max-width: var(--ancho); margin-inline: auto; padding-inline: var(--pad); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 1.15rem;
+  border-radius: var(--r-pill);
+  background: var(--c-tostado); color: var(--c-sobre-acento);
+  font-size: .9375rem; font-weight: 500; letter-spacing: .01em;
+  transition: transform .18s var(--ease), background-color .18s var(--ease);
+}
+.btn:active { transform: scale(.975); }
+.btn-ghost {
+  background: transparent; color: var(--c-tinta);
+  border: 1px solid var(--c-linea);
+}
+.btn-ghost:active { background: var(--c-arena); }
+
+/* Aparición al hacer scroll. El estado oculto lo añade el JS, así que sin JS
+   todo se ve igual. */
+.pre-reveal { opacity: 0; transform: translateY(10px); }
+.pre-reveal.revealed {
+  opacity: 1; transform: none;
+  transition: opacity .55s var(--ease), transform .55s var(--ease);
+}
+
+
+/* ==========================================================================
+   4. BARRA SUPERIOR
+   ========================================================================== */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--c-crema) 88%, transparent);
+  border-bottom: 1px solid var(--c-linea-2);
+}
+@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+  .topbar {
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+
+.topbar-inner {
+  max-width: var(--ancho); margin-inline: auto;
+  height: var(--h-topbar);
+  padding-inline: var(--pad);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+}
+
+.brand { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; }
+.brand-mark { width: 26px; height: 26px; color: var(--c-tostado); flex: none; }
+.brand-mark svg { width: 100%; height: 100%; }
+.brand-name {
+  font-family: var(--f-titulo); font-weight: 600; font-size: 1.0625rem;
+  letter-spacing: .19em; padding-left: .06em;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: var(--sp-1); }
+
+.icon-btn {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--r-pill);
+  color: var(--c-tinta-2);
+  transition: background-color .18s var(--ease), color .18s var(--ease);
+}
+.icon-btn svg {
+  width: 21px; height: 21px;
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-btn:active { background: var(--c-arena); color: var(--c-tinta); }
+@media (hover: hover) {
+  .icon-btn:hover { background: var(--c-arena); color: var(--c-tinta); }
+}
+
+/* Aviso de carta provisoria */
+.demo-note {
+  background: var(--c-tostado-suave);
+  border-bottom: 1px solid var(--c-linea-2);
+}
+.demo-note p {
+  max-width: var(--ancho); margin-inline: auto;
+  padding: .6rem var(--pad);
+  font-size: .8125rem; line-height: 1.45; color: var(--c-tinta-2);
+}
+.demo-note strong { color: var(--c-tostado); font-weight: 600; }
+
+
+/* ==========================================================================
+   5. PORTADA Y BUSCADOR
+   ========================================================================== */
+.hero {
+  position: relative;
+  max-width: var(--ancho); margin-inline: auto;
+  height: clamp(186px, 30svh, 250px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  animation: heroSettle 1.4s var(--ease) both;
+}
+@keyframes heroSettle {
+  from { transform: scale(1.06); opacity: 0; }
+  to   { transform: none;        opacity: 1; }
+}
+
+/* Sólo oscurecemos la franja baja, que es donde va el texto: si el degradado
+   sube demasiado, la foto se apaga y la portada se vuelve una mancha. */
+.hero-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    184deg,
+    rgba(36, 30, 25, 0)   0%,
+    rgba(36, 30, 25, .10) 42%,
+    rgba(36, 30, 25, .42) 72%,
+    rgba(36, 30, 25, .70) 100%
+  );
+}
+
+.hero-body {
+  position: relative;
+  height: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  /* el padding inferior deja libre la franja que ocupa el buscador */
+  padding: var(--sp-5) var(--pad) 2.85rem;
+  color: #FFF9F2;
+}
+
+.hero-kicker {
+  font-size: .7188rem; font-weight: 500;
+  letter-spacing: .11em; text-transform: uppercase;
+  color: rgba(255, 249, 242, .82);
+  margin-bottom: .45rem;
+}
+.hero-kicker .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: #8FBF6B; margin-right: .45rem; vertical-align: .05em;
+}
+.hero-kicker .dot.is-closed { background: #D98B6A; }
+
+.hero-title {
+  font-size: clamp(1.6rem, 7.4vw, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -.015em;
+  text-shadow: 0 1px 18px rgba(36, 30, 25, .32);
+}
+.hero-title em { font-style: italic; font-weight: 500; }
+
+/* — buscador — */
+.finder {
+  position: relative; z-index: 5;
+  max-width: var(--ancho); margin-inline: auto;
+  padding: 0 var(--pad);
+  margin-top: -22px;                     /* monta la barra sobre la portada */
+}
+
+.search {
+  position: relative;
+  display: flex; align-items: center;
+  background: var(--c-papel);
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-2);
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
+}
+.search:focus-within {
+  border-color: color-mix(in srgb, var(--c-tostado) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--c-tostado-suave), var(--sh-2);
+}
+
+.search-icon {
+  position: absolute; left: 1rem;
+  width: 19px; height: 19px; pointer-events: none;
+  fill: none; stroke: var(--c-tinta-3); stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.search input {
+  flex: 1 1 auto; min-width: 0;
+  height: 50px;
+  padding: 0 2.75rem 0 2.85rem;
+  border: 0; background: none; border-radius: var(--r-pill);
+  font-size: 1rem;                       /* 16px evita el zoom automático en iOS */
+}
+.search input::placeholder { color: var(--c-tinta-3); }
+.search input:focus { outline: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+
+.search-clear {
+  position: absolute; right: .35rem;
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: var(--r-pill);
+  color: var(--c-tinta-3);
+}
+.search-clear svg {
+  width: 17px; height: 17px;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;
+}
+.search-clear:active { background: var(--c-arena); color: var(--c-tinta); }
+
+/* — filtros rápidos — */
+.filters {
+  display: flex; gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  overflow-x: auto; overflow-y: visible;
+  scrollbar-width: none;
+  padding-block: 2px 4px;
+  margin-inline: calc(var(--pad) * -1);
+  padding-inline: var(--pad);
+}
+.filters::-webkit-scrollbar { display: none; }
+
+.filter {
+  flex: none;
+  min-height: 38px; padding: 0 .85rem;
+  display: inline-flex; align-items: center; gap: .35rem;
+  border: 1px solid var(--c-linea);
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-size: .875rem; font-weight: 500; color: var(--c-tinta-2);
+  white-space: nowrap;
+  transition: background-color .18s var(--ease), color .18s var(--ease),
+              border-color .18s var(--ease), transform .18s var(--ease);
+}
+.filter:active { transform: scale(.97); }
+.filter[aria-pressed="true"] {
+  background: var(--c-tinta); border-color: var(--c-tinta); color: var(--c-crema);
+}
+
+
+/* ==========================================================================
+   6. CATEGORÍAS — barra horizontal pegajosa
+   ========================================================================== */
+.catbar {
+  position: sticky; top: var(--h-topbar); z-index: 30;
+  margin-top: var(--sp-5);
+  background: color-mix(in srgb, var(--c-crema) 92%, transparent);
+  border-bottom: 1px solid var(--c-linea-2);
+}
+@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+  .catbar {
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+
+.catbar-scroll {
+  max-width: var(--ancho); margin-inline: auto;
+  height: var(--h-catbar);
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding-inline: var(--pad);
+  overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--pad);
+  /* difumina los bordes para insinuar que hay más categorías */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+.catbar-scroll::-webkit-scrollbar { display: none; }
+
+.cat {
+  flex: none;
+  scroll-snap-align: center;
+  min-height: 34px; padding: 0 .8rem;
+  display: inline-flex; align-items: center;
+  border-radius: var(--r-pill);
+  font-size: .9375rem; font-weight: 500;
+  color: var(--c-tinta-2); white-space: nowrap;
+  transition: background-color .22s var(--ease), color .22s var(--ease),
+              transform .18s var(--ease);
+}
+.cat:active { transform: scale(.96); }
+.cat[aria-current="true"] {
+  background: var(--c-tostado); color: var(--c-sobre-acento); font-weight: 500;
+}
+
+
+/* ==========================================================================
+   7. FAVORITOS — destacados con foto
+   ========================================================================== */
+.section-head {
+  max-width: var(--ancho); margin-inline: auto;
+  padding: 0 var(--pad);
+  margin-bottom: var(--sp-4);
+}
+.section-title {
+  font-size: 1.375rem; letter-spacing: -.01em;
+}
+.section-sub {
+  margin-top: .2rem;
+  font-size: .875rem; color: var(--c-tinta-3);
+}
+
+.picks { padding-top: var(--sp-7); }
+
+.picks-rail {
+  display: flex; gap: var(--sp-3);
+  overflow-x: auto; overflow-y: visible;   /* explícito: evita cortar sombras */
+  overscroll-behavior-x: contain;          /* no dispara el gesto "atrás" del navegador */
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  /* Sin esto el snap alinea la primera tarjeta con el borde del contenedor y
+     el carrusel arranca corrido, desalineado del resto de la página. */
+  scroll-padding-inline: var(--pad);
+  -webkit-overflow-scrolling: touch;
+  padding: 2px var(--pad) var(--sp-2);
+  max-width: var(--ancho); margin-inline: auto;
+}
+.picks-rail::-webkit-scrollbar { display: none; }
+
+.pick { flex: none; width: 232px; scroll-snap-align: start; }
+
+.pick-btn {
+  display: block; width: 100%; text-align: left;
+  background: var(--c-papel);
+  border: 1px solid var(--c-linea-2);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--sh-1);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+.pick-btn:active { transform: scale(.982); }
+@media (hover: hover) {
+  .pick-btn:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
+  .pick-btn:hover .pick-img { transform: scale(1.045); }
+}
+
+.pick-figure {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--c-arena);
+}
+.pick-img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .5s var(--ease);
+}
+
+.pick-text { padding: .7rem .85rem .85rem; }
+.pick-name {
+  font-family: var(--f-texto); font-size: .9688rem; font-weight: 600;
+  line-height: 1.3; letter-spacing: -.005em;
+}
+.pick-desc {
+  margin-top: .18rem;
+  font-size: .8438rem; line-height: 1.4; color: var(--c-tinta-3);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pick-price {
+  margin-top: .5rem;
+  font-size: .9375rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-tostado);
+}
+
+
+/* ==========================================================================
+   8. CARTA — secciones y filas de producto
+   ========================================================================== */
+.course { padding-top: var(--sp-7); scroll-margin-top: calc(var(--h-stick) + 12px); }
+
+.items {
+  max-width: var(--ancho); margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.item { border-top: 1px solid var(--c-linea-2); }
+.item:first-child { border-top: 0; }
+
+.item-row {
+  position: relative;
+  display: flex; align-items: flex-start; gap: var(--sp-4);
+  padding: .85rem 0;
+  transition: transform .18s var(--ease);
+}
+.item-main { flex: 1 1 auto; min-width: 0; }
+
+.item-name {
+  font-family: var(--f-texto); font-size: 1rem; font-weight: 600;
+  line-height: 1.35; letter-spacing: -.005em;
+}
+.item-desc {
+  margin-top: .15rem;
+  font-size: .9375rem; line-height: 1.45; color: var(--c-tinta-2);
+}
+.item-price {
+  font-size: 1rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* producto normal: el precio va a la derecha, alineado en columna */
+.item-row > .item-price { flex: none; padding-top: .1rem; }
+/* producto destacado: el precio va debajo del texto, no compite con la foto */
+.item-main > .item-price { margin-top: .45rem; }
+
+/* — destacados: miniatura + toda la fila táctil — */
+.item-thumb {
+  flex: none;
+  width: 68px; height: 68px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--c-arena);
+}
+.item-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .45s var(--ease);
+}
+
+/* El botón se estira sobre la fila entera: se puede tocar en cualquier punto,
+   pero para el lector de pantalla sigue siendo un único control con nombre. */
+.item-open { display: inline-flex; margin-top: .3rem; }
+.item-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-md); }
+.item-open:focus { outline: none; }
+.item-open:focus-visible::after {
+  outline: 2px solid var(--c-tostado);
+  outline-offset: -2px;
+}
+
+.item-row:has(.item-open:active) { transform: scale(.99); }
+@media (hover: hover) {
+  .item-row:has(.item-open:hover) .item-name { color: var(--c-tostado); }
+  .item-row:has(.item-open:hover) .item-thumb img { transform: scale(1.06); }
+}
+
+.item-more {
+  display: inline-flex; align-items: center; gap: .22rem;
+  font-size: .8125rem; font-weight: 500; color: var(--c-tostado);
+}
+.item-more svg {
+  width: 13px; height: 13px;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* etiquetas */
+.tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .4rem; }
+.tag {
+  padding: .12rem .45rem;
+  border-radius: var(--r-sm);
+  background: var(--c-arena);
+  font-size: .75rem; font-weight: 500; color: var(--c-tinta-2);
+  letter-spacing: .01em;
+}
+.tag-diet { background: rgba(92, 107, 75, .13); color: var(--c-oliva); }
+
+/* resultados y estado vacío */
+.results { padding-top: var(--sp-7); }
+.empty {
+  max-width: var(--ancho); margin-inline: auto;
+  padding: var(--sp-6) var(--pad) 0;
+  text-align: center;
+}
+.empty-title { font-family: var(--f-titulo); font-size: 1.125rem; font-weight: 600; }
+.empty-sub { margin: .3rem 0 var(--sp-5); font-size: .9375rem; color: var(--c-tinta-3); }
+
+.noscript {
+  max-width: var(--ancho); margin: var(--sp-7) auto 0;
+  padding: var(--sp-5) var(--pad);
+  border-top: 1px solid var(--c-linea);
+  font-size: .9375rem; color: var(--c-tinta-2);
+}
+.noscript p + p { margin-top: .4rem; }
+
+
+/* ==========================================================================
+   9. FICHA DE PRODUCTO — bottom sheet
+   ========================================================================== */
+.sheet {
+  width: 100%; max-width: 34rem;
+  margin: 0 auto; margin-block-start: auto;   /* anclado abajo en móvil */
+  padding: 0; border: 0;
+  background: none;
+  max-height: 92svh;
+  overflow: visible;
+}
+.sheet::backdrop {
+  background: rgba(36, 30, 25, .48);
+  opacity: 0;
+  transition: opacity .3s var(--ease);
+}
+/* La clase la agrega el JS un frame después de abrir: así el fundido tiene
+   un estado inicial que animar. */
+.sheet.is-open::backdrop { opacity: 1; }
+
+/* Con la ficha abierta, la página de atrás no se mueve. */
+html:has(dialog[open]) { overflow: hidden; }
+
+.sheet-card {
+  background: var(--c-papel);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  box-shadow: var(--sh-3);
+  max-height: 92svh;
+  display: flex; flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .34s var(--ease);
+  will-change: transform;
+}
+.sheet.is-open .sheet-card { transform: none; }
+.sheet.is-dragging .sheet-card { transition: none; }
+
+/* Franja de agarre generosa: es la zona por la que se arrastra la ficha. */
+.sheet-grab {
+  position: relative; flex: none;
+  min-height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab;
+  touch-action: none;                    /* el gesto lo maneja el JS */
+}
+.sheet-handle {
+  display: block; width: 38px; height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--c-arena);
+}
+.sheet-close {
+  position: absolute; top: 50%; right: .5rem;
+  transform: translateY(-50%);
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--r-pill);
+  color: var(--c-tinta-2);
+}
+.sheet-close svg {
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;
+}
+.sheet-close:active { background: var(--c-arena); color: var(--c-tinta); }
+
+.sheet-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: .35rem var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom));
+}
+
+.sheet-figure {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--c-arena);
+  aspect-ratio: 3 / 2;
+  margin-bottom: var(--sp-4);
+}
+.sheet-figure img { width: 100%; height: 100%; object-fit: cover; }
+
+.sheet-kicker {
+  font-size: .75rem; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--c-tostado);
+}
+.sheet-title { margin-top: .2rem; font-size: 1.5rem; letter-spacing: -.015em; }
+.sheet-desc { margin-top: .5rem; font-size: .9688rem; color: var(--c-tinta-2); }
+.sheet-note {
+  margin-top: var(--sp-4); padding: .65rem .8rem;
+  border-radius: var(--r-md);
+  background: var(--c-tostado-suave);
+  font-size: .875rem; color: var(--c-tinta-2);
+}
+.sheet-price {
+  margin-top: var(--sp-5);
+  font-family: var(--f-titulo); font-size: 1.5rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-tostado);
+}
+
+
+/* ==========================================================================
+   10. PIE, VOLVER ARRIBA Y RESPONSIVE
+   ========================================================================== */
+.site-footer {
+  max-width: var(--ancho); margin: var(--sp-8) auto 0;
+  padding: var(--sp-7) var(--pad) var(--sp-6);
+  border-top: 1px solid var(--c-linea);
+  text-align: center;
+}
+.footer-brand {
+  font-family: var(--f-titulo); font-size: 1.125rem; font-weight: 600;
+  letter-spacing: .2em; padding-left: .2em;
+}
+.footer-line { margin-top: .3rem; font-size: .9375rem; color: var(--c-tinta-2); }
+.footer-actions {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+.footer-fine {
+  margin-top: var(--sp-5);
+  font-size: .8125rem; color: var(--c-tinta-3);
+}
+
+.to-top {
+  position: fixed; z-index: 35;
+  right: var(--pad);
+  bottom: calc(var(--sp-4) + env(safe-area-inset-bottom));
+  display: grid; place-items: center;
+  width: 46px; height: 46px; border-radius: var(--r-pill);
+  background: var(--c-tinta); color: var(--c-crema);
+  box-shadow: var(--sh-2);
+  opacity: 0; transform: translateY(10px) scale(.9);
+  transition: opacity .26s var(--ease), transform .26s var(--ease);
+}
+.to-top svg {
+  width: 19px; height: 19px;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.to-top.is-visible { opacity: 1; transform: none; }
+.to-top:active { transform: scale(.93); }
+
+/* — teléfonos grandes — */
+@media (min-width: 540px) {
+  :root { --pad: 1.5rem; }
+  .hero { height: clamp(220px, 32svh, 300px); }
+  .pick { width: 252px; }
+}
+
+/* — tablet en adelante: la carta se centra y respira — */
+@media (min-width: 720px) {
+  :root { --pad: 2rem; --h-topbar: 60px; --h-catbar: 52px; }
+
+  .hero {
+    height: 320px;
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+  }
+  .hero-title { font-size: 2.5rem; }
+  .section-title { font-size: 1.625rem; }
+
+  .items { padding-inline: var(--pad); }
+  .item-row { padding: 1rem 0; }
+  .item-thumb { width: 84px; height: 84px; }
+
+  /* la ficha pasa a ser una tarjeta centrada, no una hoja inferior */
+  .sheet { margin-block: auto; max-height: 86svh; }
+  .sheet-card {
+    border-radius: var(--r-xl);
+    max-height: 86svh;
+    transform: translateY(18px) scale(.98);
+    opacity: 0;
+    transition: transform .3s var(--ease), opacity .3s var(--ease);
+  }
+  .sheet.is-open .sheet-card { transform: none; opacity: 1; }
+  .sheet-grab { cursor: default; }
+  .sheet-handle { display: none; }
+  .sheet-body { padding-top: .5rem; }
+
+  .to-top { right: calc(50% - var(--ancho) / 2 + var(--pad)); }
+}
