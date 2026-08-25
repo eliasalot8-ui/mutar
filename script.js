@@ -20,30 +20,37 @@
   var LOCAL = {
     nombre: "MUTAR",
 
-    /* ⚠️ PENDIENTE: no pudimos verificar la dirección exacta en fuentes
-       públicas. Al completarla aparece sola en el pie de página. */
-    direccion: "",
+    direccion: "Bv. Oreste Botturi esq. Independencia",
     ciudad: "San Guillermo, Santa Fe",
 
-    /* Texto libre que se muestra en el pie. Ej: "Martes a domingo · 8 a 13 y 17 a 21" */
-    horarios: "",
+    /* Texto libre que se muestra en el pie. */
+    horarios: "Miércoles a domingo · 8 a 11 y 16 a 20 h",
 
     /* Usuario de Instagram sin @. Dejar "" para ocultar el acceso. */
     instagram: "mutarcoffeeandgastro",
 
-    /* Cuando tengamos la dirección exacta, reemplazar por el enlace corto de
-       Google Maps del local. Mientras tanto abre una búsqueda por nombre. */
-    maps: "https://www.google.com/maps/search/?api=1&query=MUTAR+San+Guillermo+Santa+Fe",
+    /* Búsqueda por dirección. Si tienen ficha de Google Business, conviene
+       reemplazarlo por el enlace corto del local. */
+    maps: "https://www.google.com/maps/search/?api=1&query=" +
+          encodeURIComponent("Bv. Oreste Botturi esq. Independencia, San Guillermo, Santa Fe"),
 
     /* Sólo si es un número público del negocio. Formato internacional sin +,
        espacios ni guiones (ej: "5493562123456"). Dejar "" para ocultarlo. */
     whatsapp: "",
 
-    /* Horario estructurado, opcional. Si se completa, la portada muestra un
-       punto verde/naranja con "Abierto ahora" o "Cerrado ahora".
-       0 = domingo … 6 = sábado. Se pueden poner varios tramos por día.
-       Ejemplo: { 2: [["08:00","13:00"], ["17:00","21:00"]] } */
-    horarioSemanal: null
+    /* Horario estructurado: la portada muestra un punto de color con
+       "Abierto ahora" o "Cerrado ahora". 0 = domingo … 6 = sábado.
+       ⚠️ Corresponde al horario de agosto publicado por el local. Si cambia
+       por temporada, actualizar acá y también el texto de `horarios`. */
+    horarioSemanal: {
+      0: [["08:00", "11:00"], ["16:00", "20:00"]],   // domingo
+      1: [],                                          // lunes — cerrado
+      2: [],                                          // martes — cerrado
+      3: [["08:00", "11:00"], ["16:00", "20:00"]],   // miércoles
+      4: [["08:00", "11:00"], ["16:00", "20:00"]],   // jueves
+      5: [["08:00", "11:00"], ["16:00", "20:00"]],   // viernes
+      6: [["08:00", "11:00"], ["16:00", "20:00"]]    // sábado
+    }
   };
 
   /* El orden de este array es el orden de la carta y de la barra de categorías. */
@@ -347,46 +354,65 @@
     });
   }
 
-  /* Devuelve true / false si hay horario cargado, o null si no se sabe. */
-  function estaAbierto() {
-    var semana = LOCAL.horarioSemanal;
-    if (!semana) return null;
-
-    var ahora = new Date();
-    var tramos = semana[ahora.getDay()];
-    if (!tramos || !tramos.length) return false;
-
-    var minutos = ahora.getHours() * 60 + ahora.getMinutes();
-    return tramos.some(function (tramo) {
-      var desde = aMinutos(tramo[0]);
-      var hasta = aMinutos(tramo[1]);
-      if (desde == null || hasta == null) return false;
-      return hasta > desde
-        ? minutos >= desde && minutos < hasta
-        : minutos >= desde || minutos < hasta;   // tramo que cruza medianoche
-    });
-  }
-
   function aMinutos(hhmm) {
     var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ""));
     if (!m) return null;
     return Number(m[1]) * 60 + Number(m[2]);
   }
 
+  /* "20:00" → "20"  ·  "20:30" → "20:30" */
+  function horaCorta(hhmm) {
+    return String(hhmm).replace(/:00$/, "");
+  }
+
+  /* Devuelve { abierto, cierra, abre } o null si no hay horario cargado.
+     · cierra: hora a la que termina el tramo en curso.
+     · abre:   próximo tramo de hoy, cuando está cerrado pero abre más tarde. */
+  function estadoLocal() {
+    var semana = LOCAL.horarioSemanal;
+    if (!semana) return null;
+
+    var ahora = new Date();
+    var tramos = semana[ahora.getDay()] || [];
+    var minutos = ahora.getHours() * 60 + ahora.getMinutes();
+    var proximo = null;
+
+    for (var i = 0; i < tramos.length; i++) {
+      var desde = aMinutos(tramos[i][0]);
+      var hasta = aMinutos(tramos[i][1]);
+      if (desde == null || hasta == null) continue;
+
+      var dentro = hasta > desde
+        ? minutos >= desde && minutos < hasta
+        : minutos >= desde || minutos < hasta;      // tramo que cruza medianoche
+
+      if (dentro) return { abierto: true, cierra: tramos[i][1], abre: null };
+      if (desde > minutos && (proximo === null || desde < aMinutos(proximo))) {
+        proximo = tramos[i][0];
+      }
+    }
+    return { abierto: false, cierra: null, abre: proximo };
+  }
+
   function montarPortada() {
     var el = $("[data-open-state]");
     if (!el) return;
 
-    var base = ["Café y cocina", LOCAL.ciudad].filter(Boolean).join(" · ");
-    var abierto = estaAbierto();
+    var estado = estadoLocal();
 
-    if (abierto === null) {
-      el.textContent = base;
+    if (!estado) {
+      el.textContent = ["Coffee & Gastro", LOCAL.ciudad].filter(Boolean).join(" · ");
       return;
     }
+
+    var texto = estado.abierto
+      ? "Abierto ahora · hasta las " + horaCorta(estado.cierra)
+      : estado.abre
+        ? "Cerrado · abrimos a las " + horaCorta(estado.abre)
+        : "Cerrado ahora";
+
     el.innerHTML =
-      '<span class="dot' + (abierto ? "" : " is-closed") + '"></span>' +
-      esc(abierto ? "Abierto ahora" : "Cerrado ahora") + " · " + esc(base);
+      '<span class="dot' + (estado.abierto ? "" : " is-closed") + '"></span>' + esc(texto);
   }
 
   function montarAvisoDemo() {

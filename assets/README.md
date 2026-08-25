@@ -1,40 +1,46 @@
 # Recursos
 
-Todo lo que hay en esta carpeta es **provisorio**. No pudimos obtener el logo,
-los colores ni las fotos originales de MUTAR desde fuentes públicas, así que
-está armado para que reemplazarlos sea sólo copiar archivos encima.
+El **logo y los colores son los reales**, tomados del material que pasó MUTAR.
+Lo único provisorio son las **fotos**: están armadas para que reemplazarlas sea
+copiar archivos encima.
 
 ---
 
-## `logo/`
+## `logo/` — real
 
-| Archivo | Reemplazar por |
+| Archivo | Qué es |
 |---|---|
-| `mutar-mark.svg` | El isotipo (la marca sola, sin texto). SVG cuadrado, `viewBox="0 0 64 64"`, de un solo color si se puede. |
-| `mutar-wordmark.svg` | El logotipo (la palabra MUTAR). SVG horizontal, con el texto **convertido a trazados** para que no dependa de una tipografía instalada. |
+| `mutar-logo.png` | El logo original (526×352), con el fondo hecho transparente para que se apoye sobre cualquier color. |
+| `mutar-logo-88.png` | La misma imagen a 88 px de alto. Es la que cargan el encabezado y el pie: pesa 20 KB en vez de 150 KB. |
 
-**Importante:** el isotipo del encabezado está incrustado directamente en
-`index.html` para que aparezca sin esperar ninguna descarga. Al cambiar el logo
-hay que reemplazar también ese `<svg>`, dentro de:
+Vino de una captura, así que es un PNG. **Si consiguen el archivo vectorial**
+(`.svg`, `.ai`, `.eps` o `.pdf` del diseñador), conviene reemplazarlo: se ve
+nítido en cualquier pantalla y pesa mucho menos.
 
-```html
-<span class="brand-mark" aria-hidden="true"> … </span>
-```
-
-Y el favicon, en `icons/favicon.svg`.
-
-Si el logo viene en PNG o JPG, sirve igual: guardalo como `mutar-mark.png` y
-cambiá la extensión donde se lo referencia. Un SVG se ve nítido en cualquier
-pantalla, así que es preferible.
+Al cambiar el logo hay que regenerar también los íconos de `icons/`, que salen
+del mismo archivo.
 
 ---
 
-## `images/`
+## `icons/` — real
+
+| Archivo | Dónde se usa |
+|---|---|
+| `favicon-32.png` | Ícono de la pestaña del navegador. |
+| `apple-touch-icon.png` | Cuando alguien guarda la carta en la pantalla de inicio del iPhone. |
+| `icon-192.png` | Android y la vista previa al compartir el enlace. |
+
+Los tres son el logo centrado sobre el crema de la marca, igual que la foto de
+perfil de Instagram.
+
+---
+
+## `images/` — provisorio
 
 | Archivo | Qué es | Reemplazar por |
 |---|---|---|
 | `hero-local.svg` | Portada | Una foto apaisada del local o de la barra. Ideal 1600×960 px. |
-| `placeholder-cafe.svg` | Foto de producto | Foto del producto destacado. Ideal 800×600 px. |
+| `placeholder-cafe.svg` | Foto de producto | Foto del destacado correspondiente. Ideal 800×600 px. |
 | `placeholder-frio.svg` | ídem | ídem |
 | `placeholder-brunch.svg` | ídem | ídem |
 | `placeholder-dulce.svg` | ídem | ídem |
@@ -58,27 +64,20 @@ imagen rota: nunca se rompe visualmente.
 - **WebP** es lo ideal: pesa la mitad que un JPG con la misma calidad y anda en
   todos los navegadores actuales. JPG también funciona perfectamente.
 - Apuntar a **menos de 150 KB por foto**. La carta se abre con datos móviles.
-- La portada se recorta a lo ancho (`object-fit: cover`): dejá aire arriba y
-  abajo, porque el texto va sobre la parte inferior.
+- La portada se recorta a lo ancho (`object-fit: cover`) y el texto va sobre la
+  parte inferior: elegí una foto con la zona de abajo tranquila (una mesa, una
+  pared), y si es clara, subile el velo oscuro en `.hero-veil` dentro de
+  `styles.css` para que el texto blanco siga leyéndose.
 - Las fotos de producto se recortan en 4:3 en el carrusel y en 3:2 en la ficha.
   Un encuadre centrado funciona en los dos casos.
 
 ---
 
-## `icons/`
+## Qué falta de la marca
 
-`favicon.svg` es el ícono de la pestaña del navegador. Al tener el isotipo real,
-reemplazarlo manteniendo el mismo nombre. Conviene que sea simple: se ve a
-16×16 píxeles.
-
----
-
-## Qué falta confirmar de la marca
-
-- Logo original (isotipo y logotipo).
-- Colores oficiales — la paleta actual es una interpretación cálida de
-  cafetería, no la identidad verificada de MUTAR.
-- Tipografía de marca. Hoy se usan Fraunces (títulos) e Inter (texto), ambas de
-  Google Fonts.
-- Fotos del local y de los productos.
-- Dirección exacta, horarios y, si corresponde, WhatsApp público.
+- **Fotos** del local y de los productos.
+- El **logo vectorial**, si existe.
+- Las **tipografías** originales. Hoy usamos Playfair Display y Poppins, que
+  acompañan el estilo de las placas de Instagram, pero no son necesariamente
+  las de la marca.
+- Un **WhatsApp público**, si quieren que aparezca el botón en el pie.

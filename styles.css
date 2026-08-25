@@ -14,30 +14,38 @@
 /* ==========================================================================
    1. TOKENS DE MARCA
    --------------------------------------------------------------------------
-   ⚠️  PALETA PROVISORIA. No es la identidad verificada de MUTAR: se eligió una
-   familia cálida de cafetería a la espera de los colores oficiales.
-   Para adaptarla, alcanza con editar los seis valores de "marca" de abajo.
+   Colores tomados del material real de MUTAR (logo y placa de horarios):
+     · crema del fondo   #F9F6F1
+     · verde del logo    #2C5931
+     · marrón de dibujos #4A2F14
+   El acento (--c-verde) es una versión más clara de ese verde, que es lo que
+   pidió la marca. Es el verde más claro que todavía cumple contraste AA:
+   5.07:1 como texto sobre crema y 5.29:1 como chip con texto crema encima.
    ========================================================================== */
 :root {
   /* — marca — */
-  --c-crema:    #F6F1E9;   /* fondo general, papel cálido */
-  --c-papel:    #FFFCF7;   /* superficies elevadas */
-  --c-tinta:    #241E19;   /* texto principal, negro cálido */
-  --c-tostado:  #A9502F;   /* acento: terracota / café tostado */
-  --c-oliva:    #5C6B4B;   /* acento secundario, etiquetas */
-  --c-arena:    #E7DECE;   /* separadores suaves, chips */
+  --c-crema:       #F9F6F1;   /* fondo general */
+  --c-papel:       #FFFDF8;   /* superficies elevadas */
+  --c-tinta:       #22301F;   /* texto principal, verde casi negro */
+  --c-verde:       #3F7544;   /* acento */
+  --c-verde-hondo: #2C5931;   /* el verde exacto del logo */
+  --c-marron:      #6B4A28;   /* de las ilustraciones de la marca */
+  --c-arena:       #E5E4D8;   /* separadores suaves, chips */
 
   /* — derivados (normalmente no hace falta tocarlos) — */
-  --c-tinta-2:  #5B5147;
-  --c-tinta-3:  #74695D;   /* atenuado, pero cumple AA (4.76:1 sobre crema) */
-  --c-linea:    rgba(36, 30, 25, .12);
-  --c-linea-2:  rgba(36, 30, 25, .07);
-  --c-sobre-acento: #FFF6EF;
-  --c-tostado-suave: rgba(169, 80, 47, .10);
+  --c-tinta-2:  #545B4E;
+  --c-tinta-3:  #6A7164;   /* atenuado, pero cumple AA (4.68:1 sobre crema) */
+  --c-linea:    rgba(34, 48, 31, .13);
+  --c-linea-2:  rgba(34, 48, 31, .08);
+  --c-sobre-acento: #FBFCF3;              /* el crema de las letras del logo */
+  --c-verde-suave:  rgba(63, 117, 68, .10);
+  --c-verde-chip:   #E4EADF;
 
-  /* — tipografía — */
-  --f-titulo: "Fraunces", Georgia, "Times New Roman", serif;
-  --f-texto:  "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* — tipografía —
+     Playfair Display acompaña la serif de alto contraste de las placas de la
+     marca; Poppins, la sans geométrica de los textos. */
+  --f-titulo: "Playfair Display", Georgia, "Times New Roman", serif;
+  --f-texto:  "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* — ritmo — */
   --sp-1: .25rem;  --sp-2: .5rem;   --sp-3: .75rem;  --sp-4: 1rem;
@@ -92,6 +100,10 @@ body {
   padding-bottom: calc(var(--sp-8) + env(safe-area-inset-bottom));
 }
 
+/* Sin esto, cualquier regla con `display` (los botones son flex o grid) le gana
+   al atributo `hidden` y el elemento sigue a la vista aunque esté "oculto". */
+[hidden] { display: none !important; }
+
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -99,12 +111,12 @@ input { font: inherit; color: inherit; }
 a { color: inherit; text-decoration: none; }
 ul, ol { list-style: none; padding: 0; }
 p { text-wrap: pretty; }
-h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; text-wrap: balance; }
 
-::selection { background: var(--c-tostado); color: var(--c-sobre-acento); }
+::selection { background: var(--c-verde); color: var(--c-sobre-acento); }
 
 :focus-visible {
-  outline: 2px solid var(--c-tostado);
+  outline: 2px solid var(--c-verde);
   outline-offset: 3px;
   border-radius: var(--r-sm);
 }
@@ -140,7 +152,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding: 0 1.15rem;
   border-radius: var(--r-pill);
-  background: var(--c-tostado); color: var(--c-sobre-acento);
+  background: var(--c-verde); color: var(--c-sobre-acento);
   font-size: .9375rem; font-weight: 500; letter-spacing: .01em;
   transition: transform .18s var(--ease), background-color .18s var(--ease);
 }
@@ -182,13 +194,8 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
 }
 
-.brand { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; }
-.brand-mark { width: 26px; height: 26px; color: var(--c-tostado); flex: none; }
-.brand-mark svg { width: 100%; height: 100%; }
-.brand-name {
-  font-family: var(--f-titulo); font-weight: 600; font-size: 1.0625rem;
-  letter-spacing: .19em; padding-left: .06em;
-}
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
+.brand-logo { height: 36px; width: auto; }
 
 .topbar-actions { display: flex; align-items: center; gap: var(--sp-1); }
 
@@ -210,7 +217,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
 
 /* Aviso de carta provisoria */
 .demo-note {
-  background: var(--c-tostado-suave);
+  background: var(--c-verde-suave);
   border-bottom: 1px solid var(--c-linea-2);
 }
 .demo-note p {
@@ -218,7 +225,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
   padding: .6rem var(--pad);
   font-size: .8125rem; line-height: 1.45; color: var(--c-tinta-2);
 }
-.demo-note strong { color: var(--c-tostado); font-weight: 600; }
+.demo-note strong { color: var(--c-verde); font-weight: 600; }
 
 
 /* ==========================================================================
@@ -273,9 +280,9 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
 }
 .hero-kicker .dot {
   display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-  background: #8FBF6B; margin-right: .45rem; vertical-align: .05em;
+  background: #A9DD86; margin-right: .45rem; vertical-align: .05em;
 }
-.hero-kicker .dot.is-closed { background: #D98B6A; }
+.hero-kicker .dot.is-closed { background: #E9B072; }
 
 .hero-title {
   font-size: clamp(1.6rem, 7.4vw, 2.35rem);
@@ -303,8 +310,8 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
   transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
 }
 .search:focus-within {
-  border-color: color-mix(in srgb, var(--c-tostado) 55%, transparent);
-  box-shadow: 0 0 0 3px var(--c-tostado-suave), var(--sh-2);
+  border-color: color-mix(in srgb, var(--c-verde) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--c-verde-suave), var(--sh-2);
 }
 
 .search-icon {
@@ -413,7 +420,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
 }
 .cat:active { transform: scale(.96); }
 .cat[aria-current="true"] {
-  background: var(--c-tostado); color: var(--c-sobre-acento); font-weight: 500;
+  background: var(--c-verde); color: var(--c-sobre-acento); font-weight: 500;
 }
 
 
@@ -493,7 +500,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
   margin-top: .5rem;
   font-size: .9375rem; font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--c-tostado);
+  color: var(--c-verde);
 }
 
 
@@ -555,19 +562,19 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
 .item-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-md); }
 .item-open:focus { outline: none; }
 .item-open:focus-visible::after {
-  outline: 2px solid var(--c-tostado);
+  outline: 2px solid var(--c-verde);
   outline-offset: -2px;
 }
 
 .item-row:has(.item-open:active) { transform: scale(.99); }
 @media (hover: hover) {
-  .item-row:has(.item-open:hover) .item-name { color: var(--c-tostado); }
+  .item-row:has(.item-open:hover) .item-name { color: var(--c-verde); }
   .item-row:has(.item-open:hover) .item-thumb img { transform: scale(1.06); }
 }
 
 .item-more {
   display: inline-flex; align-items: center; gap: .22rem;
-  font-size: .8125rem; font-weight: 500; color: var(--c-tostado);
+  font-size: .8125rem; font-weight: 500; color: var(--c-verde);
 }
 .item-more svg {
   width: 13px; height: 13px;
@@ -584,7 +591,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.12; 
   font-size: .75rem; font-weight: 500; color: var(--c-tinta-2);
   letter-spacing: .01em;
 }
-.tag-diet { background: rgba(92, 107, 75, .13); color: var(--c-oliva); }
+.tag-diet { background: var(--c-verde-chip); color: var(--c-verde-hondo); }
 
 /* resultados y estado vacío */
 .results { padding-top: var(--sp-7); }
@@ -687,21 +694,21 @@ html:has(dialog[open]) { overflow: hidden; }
 .sheet-kicker {
   font-size: .75rem; font-weight: 500;
   letter-spacing: .14em; text-transform: uppercase;
-  color: var(--c-tostado);
+  color: var(--c-verde);
 }
 .sheet-title { margin-top: .2rem; font-size: 1.5rem; letter-spacing: -.015em; }
 .sheet-desc { margin-top: .5rem; font-size: .9688rem; color: var(--c-tinta-2); }
 .sheet-note {
   margin-top: var(--sp-4); padding: .65rem .8rem;
   border-radius: var(--r-md);
-  background: var(--c-tostado-suave);
+  background: var(--c-verde-suave);
   font-size: .875rem; color: var(--c-tinta-2);
 }
 .sheet-price {
   margin-top: var(--sp-5);
   font-family: var(--f-titulo); font-size: 1.5rem; font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--c-tostado);
+  color: var(--c-verde);
 }
 
 
@@ -714,10 +721,7 @@ html:has(dialog[open]) { overflow: hidden; }
   border-top: 1px solid var(--c-linea);
   text-align: center;
 }
-.footer-brand {
-  font-family: var(--f-titulo); font-size: 1.125rem; font-weight: 600;
-  letter-spacing: .2em; padding-left: .2em;
-}
+.footer-logo { height: 54px; width: auto; margin-inline: auto; }
 .footer-line { margin-top: .3rem; font-size: .9375rem; color: var(--c-tinta-2); }
 .footer-actions {
   display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2);
@@ -757,6 +761,8 @@ html:has(dialog[open]) { overflow: hidden; }
 /* — tablet en adelante: la carta se centra y respira — */
 @media (min-width: 720px) {
   :root { --pad: 2rem; --h-topbar: 60px; --h-catbar: 52px; }
+
+  .brand-logo { height: 40px; }
 
   .hero {
     height: 320px;

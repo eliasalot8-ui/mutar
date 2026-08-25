@@ -10,12 +10,14 @@ styles.css      diseño (la paleta está toda arriba de todo)
 script.js       la carta + la lógica
 .htaccess       cabeceras de caché para Hostinger/Apache
 assets/
-  logo/         isotipo y logotipo
+  logo/         el logo de MUTAR
   images/       portada y fotos de productos
-  icons/        favicon
+  icons/        favicon y ícono para la pantalla de inicio
 ```
 
-Peso total: unos 84 KB sin comprimir (~20 KB con gzip). Sin librerías externas.
+Sin librerías externas. La primera carga son unos **99 KB** sin comprimir
+(~30 KB con gzip). El logo en tamaño original queda en `assets/logo/` como
+archivo fuente: la página no lo descarga, usa la versión chica.
 
 ---
 
@@ -74,73 +76,92 @@ carta: si ningún producto es `sintacc`, el filtro "Sin TACC" no aparece.
 
 ## 2. Datos del local
 
-También en `script.js`, en el objeto `LOCAL`:
+También en `script.js`, en el objeto `LOCAL`. Están cargados con los datos
+reales publicados por MUTAR:
 
 ```js
-direccion: "",                         // ← completar
-horarios: "",                          // ← completar
+direccion: "Bv. Oreste Botturi esq. Independencia",
+ciudad:    "San Guillermo, Santa Fe",
+horarios:  "Miércoles a domingo · 8 a 11 y 16 a 20 h",
 instagram: "mutarcoffeeandgastro",
-whatsapp: "",                          // sólo si es un número público
+whatsapp:  "",                         // sólo si es un número público
 ```
 
-Los campos vacíos **se ocultan solos**: la dirección y los horarios no
-aparecen en el pie hasta que se completen, y el botón de WhatsApp queda
-escondido. No hay nada inventado en la página.
+Cualquier campo vacío **se oculta solo**: hoy el botón de WhatsApp no aparece
+porque no tenemos un número público. No hay nada inventado en la página.
 
-### Mostrar "Abierto ahora"
+### "Abierto ahora"
 
-Si se carga `horarioSemanal`, la portada muestra un punto de color con el
-estado en vivo. `0` es domingo y `6` es sábado:
+La portada muestra un punto de color con el estado en vivo, calculado con
+`horarioSemanal` y la hora del celular de quien mira la carta:
+
+- **Abierto** → "Abierto ahora · hasta las 20"
+- **Cerrado pero abre más tarde** → "Cerrado · abrimos a las 16"
+- **Día cerrado** → "Cerrado ahora"
 
 ```js
 horarioSemanal: {
-  2: [["08:00", "13:00"], ["17:00", "21:00"]],   // martes
-  3: [["08:00", "13:00"], ["17:00", "21:00"]],
+  0: [["08:00", "11:00"], ["16:00", "20:00"]],   // domingo
+  1: [],                                          // lunes — cerrado
+  2: [],                                          // martes — cerrado
+  3: [["08:00", "11:00"], ["16:00", "20:00"]],   // miércoles
   // ...
 }
 ```
 
-Sin este dato, la portada simplemente muestra "Café y cocina · San Guillermo,
-Santa Fe".
+⚠️ El horario cargado es el de **agosto**. Si cambia por temporada, hay que
+actualizar `horarioSemanal` **y** el texto de `horarios`, que es el que se ve
+en el pie.
 
 ---
 
-## 3. Reemplazar los recursos provisorios
+## 3. Marca y recursos
 
-Ver `assets/README.md` para el detalle. En resumen:
+### Logo
 
-| Archivo | Qué es hoy |
-|---|---|
-| `assets/logo/mutar-mark.svg` | Isotipo **provisorio** |
-| `assets/logo/mutar-wordmark.svg` | Logotipo **provisorio** |
-| `assets/images/hero-local.svg` | Portada **provisoria** |
-| `assets/images/placeholder-*.svg` | Fotos de producto **provisorias** |
+`assets/logo/mutar-logo.png` es el logo real, recortado del original con el
+fondo hecho transparente, así que se apoya sobre cualquier color.
+`mutar-logo-88.png` es la versión chica que usan el encabezado y el pie. Los
+íconos de `assets/icons/` salen del mismo archivo.
 
-El isotipo del encabezado está incrustado en `index.html` (para que cargue
-instantáneamente): al reemplazar el logo real hay que actualizar también ese
-`<svg>` dentro de `<span class="brand-mark">`.
+Si consiguen el logo **vectorial** (`.svg` o `.ai`), conviene reemplazarlo: se
+vería perfectamente nítido en cualquier pantalla y pesaría menos.
 
 ### La paleta
 
-Está en `styles.css`, primeras líneas, en seis variables:
+Está en `styles.css`, primeras líneas:
 
 ```css
---c-crema:   #F6F1E9;   /* fondo */
---c-papel:   #FFFCF7;   /* tarjetas */
---c-tinta:   #241E19;   /* texto */
---c-tostado: #A9502F;   /* acento */
---c-oliva:   #5C6B4B;   /* etiquetas */
---c-arena:   #E7DECE;   /* separadores */
+--c-crema:       #F9F6F1;   /* fondo — tomado del material de la marca */
+--c-papel:       #FFFDF8;   /* tarjetas */
+--c-tinta:       #22301F;   /* texto */
+--c-verde:       #3F7544;   /* acento — el verde de marca, más claro */
+--c-verde-hondo: #2C5931;   /* el verde exacto del logo */
+--c-marron:      #6B4A28;   /* de las ilustraciones de la marca */
+--c-arena:       #E5E4D8;   /* separadores */
 ```
 
-Es una paleta **provisoria**, elegida como familia cálida de cafetería a la
-espera de los colores oficiales de MUTAR. Cambiando esos seis valores cambia
-toda la página. Si se cambia `--c-crema`, conviene actualizar también el
-`theme-color` en `index.html` (es el color de la barra del navegador en el
-celular).
+El crema, el verde y el marrón se midieron directamente sobre el logo y la
+placa de horarios. El acento es una versión más clara del verde de marca, que
+es lo que se pidió: es el verde más claro que **todavía cumple contraste AA**
+(5.07:1 como texto y 5.29:1 como fondo de chip). Aclararlo más deja el texto
+por debajo del mínimo legible.
 
-Al cambiar colores, verificar que el texto siga teniendo contraste suficiente
-(mínimo 4.5:1). Los valores actuales están todos por encima.
+Si se cambia `--c-crema`, conviene actualizar también el `theme-color` en
+`index.html` (es el color de la barra del navegador en el celular).
+
+### Tipografías
+
+Playfair Display para títulos y Poppins para el texto, ambas de Google Fonts.
+Acompañan la serif de alto contraste y la sans geométrica que usa MUTAR en sus
+placas. No son las tipografías originales de la marca: si nos pasan cuáles son,
+se cambian en las dos variables `--f-titulo` y `--f-texto`.
+
+### Fotos
+
+Lo único que sigue siendo provisorio. Ver `assets/README.md`: la portada y las
+seis fotos de producto son placeholders SVG, y reemplazarlos es copiar archivos
+y cambiar una ruta.
 
 ---
 
@@ -175,5 +196,7 @@ directamente desde el disco.
 - **Las animaciones no se apagan con `prefers-reduced-motion`**, salvo el
   zoom de la portada y el scroll suave. Windows activa esa preferencia por
   defecto en muchos equipos y apagarlo todo dejaría la carta inerte.
-- **Modo claro únicamente.** Se puede agregar modo oscuro redefiniendo las seis
+- **Modo claro únicamente.** Se puede agregar modo oscuro redefiniendo las
   variables de marca dentro de `@media (prefers-color-scheme: dark)`.
+- **El estado "abierto/cerrado" usa la hora del celular** de quien mira la
+  carta. Como el público es local, coincide con la hora de San Guillermo.
