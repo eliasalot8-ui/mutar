@@ -90,8 +90,9 @@
        descripcion una línea corta (opcional)
        precio      número entero en pesos, sin puntos. 0 = "Consultar"
        etiquetas   claves de ETIQUETAS (opcional)
-       destacado   true para que aparezca en "Favoritos" y abra su ficha
-       imagen      ruta dentro de assets/images (sólo hace falta si es destacado)
+       destacado   true para que aparezca en "Favoritos" (además de en su categoría)
+       imagen      ruta dentro de assets/images. Cualquier producto con imagen
+                    se muestra con foto y abre su ficha al tocarla, sea o no destacado
        nota        texto extra que se ve al abrir la ficha (opcional)
      --------------------------------------------------------------------- */
   var CARTA = [
@@ -112,7 +113,8 @@
 
     { id: "latte", nombre: "Latte", categoria: "cafe",
       descripcion: "Suave, con más leche que espuma.", precio: 3600,
-      etiquetas: ["concafe", "caliente"] },
+      etiquetas: ["concafe", "caliente"],
+      imagen: "assets/images/placeholder-latte.svg" },
 
     { id: "capuccino", nombre: "Capuccino", categoria: "cafe",
       descripcion: "Con cacao espolvoreado.", precio: 3700,
@@ -178,7 +180,8 @@
 
     { id: "tostadas-campo", nombre: "Tostadas de campo", categoria: "desayunos",
       descripcion: "Pan de masa madre, manteca y mermelada.", precio: 4600,
-      etiquetas: ["caliente", "veggie", "dulce"] },
+      etiquetas: ["caliente", "veggie", "dulce"],
+      imagen: "assets/images/placeholder-tostadas.svg" },
 
     /* — Salado — */
     { id: "tostado", nombre: "Tostado de jamón y queso", categoria: "salado",
@@ -210,7 +213,8 @@
     /* — Pastelería — */
     { id: "medialuna", nombre: "Medialuna", categoria: "dulce",
       descripcion: "De manteca, hecha en casa.", precio: 1300,
-      etiquetas: ["dulce"] },
+      etiquetas: ["dulce"],
+      imagen: "assets/images/placeholder-medialuna.svg" },
 
     { id: "budin", nombre: "Budín de limón y amapolas", categoria: "dulce",
       descripcion: "Porción generosa.", precio: 3200,
@@ -433,11 +437,11 @@
   }
 
   /* Una fila de producto.
-     · Producto normal: fila plana, nombre a la izquierda y precio a la derecha.
-       Es lo que hace que la carta se pueda barrer de un vistazo.
-     · Producto destacado: suma miniatura y ficha. El precio pasa debajo de la
-       descripción para que el nombre no quede estrangulado entre el precio y
-       la foto.
+     · Producto sin foto: fila plana, nombre a la izquierda y precio a la
+       derecha. Es lo que hace que la carta se pueda barrer de un vistazo.
+     · Producto con foto (tenga o no `destacado`): suma miniatura y ficha. El
+       precio pasa debajo de la descripción para que el nombre no quede
+       estrangulado entre el precio y la foto.
      El botón "Ver más" se estira por CSS sobre toda la fila, así se puede
      tocar en cualquier parte sin meter títulos ni párrafos dentro de un
      <button> (sería HTML inválido y confunde a los lectores de pantalla). */
@@ -449,7 +453,7 @@
 
     var precio = '<p class="item-price">' + esc(precioTexto(p.precio)) + "</p>";
 
-    if (!p.destacado) {
+    if (!p.imagen) {
       return '<li class="item"><div class="item-row">' +
         '<div class="item-main">' + texto + "</div>" +
         precio +

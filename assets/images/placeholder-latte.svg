@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 228" width="304" height="228" role="img" aria-label="Foto pendiente">
+  <!-- PLACEHOLDER TEMPORAL - reemplazar por una foto real de MUTAR (.webp) -->
+  <defs>
+    <linearGradient id="g-latte" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F2EEE3"/>
+      <stop offset="1" stop-color="#DEE0CD"/>
+    </linearGradient>
+    <filter id="n-latte" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="304" height="228" fill="url(#g-latte)"/>
+  <circle cx="240" cy="50" r="72" fill="#DEE0CD" opacity=".5"/>
+  <g fill="none" stroke="#6B4A28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".42">
+    <path d="M108 128h68v54a22 22 0 0 1-22 22h-24a22 22 0 0 1-22-22z"/>
+    <path d="M176 138h16a18 18 0 0 1 0 36h-16"/>
+    <path d="M117 116c4-8 2-13-3-19"/><path d="M139 116c4-8 2-13-3-19"/>
+  </g>
+  <rect width="304" height="228" filter="url(#n-latte)" opacity=".12"/>
+</svg>
