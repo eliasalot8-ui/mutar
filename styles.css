@@ -538,9 +538,11 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* producto normal: el precio va a la derecha, alineado en columna */
-.item-row > .item-price { flex: none; padding-top: .1rem; }
-/* producto destacado: el precio va debajo del texto, no compite con la foto */
+/* producto sin foto: precio (y stepper, si el pedido está activo) a la
+   derecha, apilados en columna */
+.item-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; }
+.item-end > .item-price { padding-top: .1rem; }
+/* producto con foto: el precio va debajo del texto, no compite con la foto */
 .item-main > .item-price { margin-top: .45rem; }
 
 /* — destacados: miniatura + toda la fila táctil — */
@@ -580,6 +582,38 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
   width: 13px; height: 13px;
   fill: none; stroke: currentColor; stroke-width: 2;
   stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* — stepper: botón "+" solo, o "− cantidad +" con algo ya agregado — */
+.stepper-add {
+  display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: var(--r-pill);
+  border: 1px solid var(--c-linea);
+  color: var(--c-verde);
+  transition: background-color .18s var(--ease), transform .18s var(--ease);
+}
+.stepper-add svg {
+  width: 15px; height: 15px;
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
+}
+.stepper-add:active { transform: scale(.92); background: var(--c-verde-suave); }
+
+.stepper {
+  display: flex; align-items: center; gap: .45rem;
+  height: 30px; padding: 0 .3rem;
+  border-radius: var(--r-pill);
+  background: var(--c-verde);
+}
+.stepper-btn { display: grid; place-items: center; width: 24px; height: 24px; color: var(--c-sobre-acento); }
+.stepper-btn svg {
+  width: 13px; height: 13px;
+  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round;
+}
+.stepper-btn:active { transform: scale(.85); }
+.stepper-qty {
+  min-width: 1ch; text-align: center;
+  font-size: .875rem; font-weight: 600; color: var(--c-sobre-acento);
+  font-variant-numeric: tabular-nums;
 }
 
 /* etiquetas */
@@ -711,6 +745,13 @@ html:has(dialog[open]) { overflow: hidden; }
   color: var(--c-verde);
 }
 
+.sheet-order {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  margin-top: var(--sp-5); padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-linea-2);
+}
+.sheet-order-label { font-size: .9375rem; font-weight: 500; color: var(--c-tinta-2); }
+
 
 /* ==========================================================================
    10. PIE, VOLVER ARRIBA Y RESPONSIVE
@@ -750,6 +791,54 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .to-top.is-visible { opacity: 1; transform: none; }
 .to-top:active { transform: scale(.93); }
+
+/* — pedido: botón flotante con el total de unidades agregadas — */
+.cart-fab {
+  position: fixed; z-index: 35;
+  left: var(--pad);
+  bottom: calc(var(--sp-4) + env(safe-area-inset-bottom));
+  display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: var(--r-pill);
+  background: var(--c-verde); color: var(--c-sobre-acento);
+  box-shadow: var(--sh-2);
+  transition: transform .18s var(--ease);
+}
+.cart-fab svg {
+  width: 22px; height: 22px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.cart-fab-badge {
+  position: absolute; top: -3px; right: -3px;
+  min-width: 20px; height: 20px; padding: 0 4px;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--c-tinta); color: var(--c-crema);
+  font-size: .6875rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--c-crema);
+}
+.cart-fab:active { transform: scale(.93); }
+
+/* — resumen del pedido — */
+.order-list { margin-top: var(--sp-3); }
+.order-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: .65rem 0;
+  border-top: 1px solid var(--c-linea-2);
+}
+.order-row:first-child { border-top: 0; }
+.order-row-name { font-family: var(--f-texto); font-size: .9688rem; font-weight: 600; }
+.order-row-price { margin-top: .1rem; font-size: .8125rem; color: var(--c-tinta-3); }
+
+.order-empty { margin-top: var(--sp-3); font-size: .9375rem; color: var(--c-tinta-3); }
+.order-total {
+  margin-top: var(--sp-4); padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-linea);
+  font-size: 1.0625rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.order-whatsapp { width: 100%; margin-top: var(--sp-5); }
 
 /* — teléfonos grandes — */
 @media (min-width: 540px) {

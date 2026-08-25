@@ -90,6 +90,27 @@ whatsapp:  "",                         // sólo si es un número público
 Cualquier campo vacío **se oculta solo**: hoy el botón de WhatsApp no aparece
 porque no tenemos un número público. No hay nada inventado en la página.
 
+### Pedido por WhatsApp
+
+Apenas se carga `whatsapp`, en cada producto aparece un botón "+" para
+agregarlo al pedido (en la fila si es un producto simple, dentro de la ficha
+si tiene foto). Un botón flotante muestra cuántas unidades hay elegidas y
+abre un resumen con el total y un botón que arma el mensaje solo:
+
+```
+Hola MUTAR, quisiera pedir:
+2 Cappuccino
+1 Tostado
+1 Cheesecake
+```
+
+y lo manda a `wa.me/<numero>` con el texto ya cargado. El pedido elegido
+queda guardado en el celular de quien mira la carta (`localStorage`), así que
+si cierra la página sin mandar el pedido lo encuentra igual la próxima vez.
+
+Mientras `whatsapp` esté vacío, ninguno de estos controles se dibuja: no hay
+manera de armar un pedido que no vaya a ningún lado.
+
 ### "Abierto ahora"
 
 La portada muestra un punto de color con el estado en vivo, calculado con

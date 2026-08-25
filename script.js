@@ -35,7 +35,10 @@
           encodeURIComponent("Bv. Oreste Botturi esq. Independencia, San Guillermo, Santa Fe"),
 
     /* Sólo si es un número público del negocio. Formato internacional sin +,
-       espacios ni guiones (ej: "5493562123456"). Dejar "" para ocultarlo. */
+       espacios ni guiones (ej: "5493562123456"). Dejar "" para ocultarlo.
+       ⚠️ Además de mostrar el botón del pie, este campo prende o apaga TODO
+       el sistema de pedido: con "" no se ve ningún botón "+" en la carta.
+       Apenas se carga un número, aparecen solos en cada producto. */
     whatsapp: "",
 
     /* Horario estructurado: la portada muestra un punto de color con
@@ -426,6 +429,160 @@
 
 
   /* ========================================================================
+     Pedido — arma el mensaje de WhatsApp con lo que el cliente eligió
+     ------------------------------------------------------------------------
+     Sólo se activa si LOCAL.whatsapp tiene un número cargado: mientras esté
+     vacío, ningún control de "agregar" se dibuja y el botón flotante del
+     pedido queda oculto. Apenas se carga el número, aparece solo.
+     ======================================================================== */
+  var PEDIDOS_ACTIVOS = !!LOCAL.whatsapp;
+  var CLAVE_PEDIDO = "mutarPedido";
+
+  function cargarPedido() {
+    try {
+      var guardado = JSON.parse(localStorage.getItem(CLAVE_PEDIDO) || "{}");
+      return guardado && typeof guardado === "object" ? guardado : {};
+    } catch (e) { return {}; }
+  }
+
+  var pedido = PEDIDOS_ACTIVOS ? cargarPedido() : {};
+
+  function guardarPedido() {
+    try { localStorage.setItem(CLAVE_PEDIDO, JSON.stringify(pedido)); } catch (e) {}
+  }
+
+  function totalPedido() {
+    return Object.keys(pedido).reduce(function (n, id) { return n + pedido[id]; }, 0);
+  }
+
+  function totalPedidoPrecio() {
+    return Object.keys(pedido).reduce(function (suma, id) {
+      var p = productoPorId[id];
+      if (!p || !p.precio) return suma;
+      return suma + p.precio * pedido[id];
+    }, 0);
+  }
+
+  /* Botón "+" solo, o "− cantidad +" una vez que hay al menos uno agregado. */
+  function plantillaStepper(id) {
+    var qty = pedido[id] || 0;
+    if (!qty) {
+      return '<button class="stepper-add" type="button" data-add="' + esc(id) + '" ' +
+             'aria-label="Agregar al pedido">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>' +
+      "</button>";
+    }
+    return '<div class="stepper">' +
+      '<button class="stepper-btn" type="button" data-sub="' + esc(id) + '" aria-label="Quitar uno">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>' +
+      "</button>" +
+      '<span class="stepper-qty" aria-live="polite">' + qty + "</span>" +
+      '<button class="stepper-btn" type="button" data-add="' + esc(id) + '" aria-label="Agregar uno">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>' +
+      "</button>" +
+    "</div>";
+  }
+
+  /* Después de cambiar una cantidad, todos los steppers a la vista (la carta
+     y, si está abierta, la ficha) tienen que reflejar el número nuevo. */
+  function refrescarSteppers() {
+    $$("[data-stepper]").forEach(function (el) {
+      el.innerHTML = plantillaStepper(el.getAttribute("data-stepper"));
+    });
+
+    var enFicha = $("[data-sheet-stepper]");
+    if (enFicha && enFicha.dataset.id) enFicha.innerHTML = plantillaStepper(enFicha.dataset.id);
+  }
+
+  function plantillaOrderRow(id) {
+    var p = productoPorId[id];
+    var qty = pedido[id] || 0;
+    if (!p || !qty) return "";
+    return '<li class="order-row">' +
+      '<div class="order-row-main">' +
+        '<p class="order-row-name">' + esc(p.nombre) + "</p>" +
+        '<p class="order-row-price">' + esc(precioTexto(p.precio)) + " c/u</p>" +
+      "</div>" +
+      '<div class="item-stepper" data-stepper="' + esc(id) + '">' + plantillaStepper(id) + "</div>" +
+    "</li>";
+  }
+
+  /* El formato pedido: "Hola MUTAR, quisiera pedir:" y una línea por producto. */
+  function mensajePedido() {
+    var lineas = Object.keys(pedido)
+      .filter(function (id) { return pedido[id] > 0 && productoPorId[id]; })
+      .map(function (id) { return pedido[id] + " " + productoPorId[id].nombre; });
+    return "Hola MUTAR, quisiera pedir:\n" + lineas.join("\n");
+  }
+
+  function refrescarOrderSheet() {
+    var lista = $("[data-order-list]");
+    if (!lista) return;
+
+    var vacio = $("[data-order-empty]");
+    var total = $("[data-order-total]");
+    var boton = $("[data-order-whatsapp]");
+    var ids = Object.keys(pedido).filter(function (id) { return pedido[id] > 0; });
+
+    lista.innerHTML = ids.map(plantillaOrderRow).join("");
+    lista.hidden = ids.length === 0;
+    if (vacio) vacio.hidden = ids.length > 0;
+
+    var precio = totalPedidoPrecio();
+    if (total) {
+      total.hidden = ids.length === 0 || precio <= 0;
+      total.textContent = "Total: " + precioTexto(precio);
+    }
+    if (boton) {
+      boton.hidden = ids.length === 0;
+      boton.href = "https://wa.me/" + LOCAL.whatsapp + "?text=" + encodeURIComponent(mensajePedido());
+    }
+  }
+
+  function montarCartFab() {
+    var boton = $("[data-cart-open]");
+    if (!boton) return;
+    var total = totalPedido();
+    boton.hidden = !PEDIDOS_ACTIVOS || total === 0;
+    var contador = $("[data-cart-count]", boton);
+    if (contador) contador.textContent = total;
+  }
+
+  function cambiarCantidad(id, delta) {
+    var nueva = Math.max(0, (pedido[id] || 0) + delta);
+    if (nueva) pedido[id] = nueva; else delete pedido[id];
+
+    guardarPedido();
+    refrescarSteppers();
+    refrescarOrderSheet();
+    montarCartFab();
+  }
+
+  function iniciarPedido() {
+    montarCartFab();
+
+    /* Delegado siempre: sin steppers en pantalla (PEDIDOS_ACTIVOS en falso)
+       estos selectores simplemente no encuentran nada que hacer. */
+    document.addEventListener("click", function (e) {
+      var mas = e.target.closest("[data-add]");
+      if (mas) { cambiarCantidad(mas.getAttribute("data-add"), 1); return; }
+      var menos = e.target.closest("[data-sub]");
+      if (menos) { cambiarCantidad(menos.getAttribute("data-sub"), -1); return; }
+    });
+
+    if (!PEDIDOS_ACTIVOS) return;
+
+    var hoja = crearHoja($("[data-order-sheet]"));
+    if (!hoja) return;
+
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-cart-open]")) { refrescarOrderSheet(); hoja.abrir(); return; }
+      if (e.target.closest("[data-order-close]")) hoja.cerrar();
+    });
+  }
+
+
+  /* ========================================================================
      Construcción de la carta
      ======================================================================== */
   function plantillaEtiquetas(p) {
@@ -454,9 +611,12 @@
     var precio = '<p class="item-price">' + esc(precioTexto(p.precio)) + "</p>";
 
     if (!p.imagen) {
+      var stepper = PEDIDOS_ACTIVOS
+        ? '<div class="item-stepper" data-stepper="' + esc(p.id) + '">' + plantillaStepper(p.id) + "</div>"
+        : "";
       return '<li class="item"><div class="item-row">' +
         '<div class="item-main">' + texto + "</div>" +
-        precio +
+        '<div class="item-end">' + precio + stepper + "</div>" +
       "</div></li>";
     }
 
@@ -761,66 +921,33 @@
 
 
   /* ========================================================================
-     Ficha de producto (bottom sheet)
+     Hoja deslizable genérica (bottom sheet)
+     ------------------------------------------------------------------------
+     La ficha de producto y el resumen del pedido son dos <dialog class="sheet">
+     con la misma animación y el mismo gesto de arrastre hacia abajo: esta
+     función arma ese comportamiento una sola vez y cada una la usa.
      ======================================================================== */
-  function iniciarFicha() {
-    var ficha = $("[data-sheet]");
-    if (!ficha || typeof ficha.showModal !== "function") return;
+  function crearHoja(dialogEl) {
+    if (!dialogEl || typeof dialogEl.showModal !== "function") return null;
 
     var ultimoFoco = null;
 
-    function abrir(id) {
-      var p = productoPorId[id];
-      if (!p) return;
-
+    function abrir() {
       ultimoFoco = document.activeElement;
-
-      var img = $("[data-sheet-img]", ficha);
-      var figura = $("[data-sheet-figure]", ficha);
-      if (img) {
-        if (p.imagen) {
-          img.src = p.imagen;
-          img.alt = p.nombre;
-          if (figura) figura.hidden = false;
-        } else if (figura) {
-          figura.hidden = true;
-        }
-      }
-
-      $("[data-sheet-cat]", ficha).textContent = nombreCategoria(p.categoria);
-      $("[data-sheet-name]", ficha).textContent = p.nombre;
-      $("[data-sheet-desc]", ficha).textContent = p.descripcion || "";
-      $("[data-sheet-price]", ficha).textContent = precioTexto(p.precio);
-
-      var nota = $("[data-sheet-note]", ficha);
-      if (nota) {
-        nota.textContent = p.nota || "";
-        nota.hidden = !p.nota;
-      }
-
-      var tags = $("[data-sheet-tags]", ficha);
-      if (tags) {
-        var dieta = etiquetasDieta(p);
-        tags.innerHTML = dieta.map(function (t) {
-          return '<li class="tag tag-diet">' + esc(ETIQUETAS[t].nombre) + "</li>";
-        }).join("");
-        tags.hidden = dieta.length === 0;
-      }
-
-      ficha.showModal();
+      dialogEl.showModal();
       /* Un frame de margen para que la transición de entrada se vea. */
-      requestAnimationFrame(function () { ficha.classList.add("is-open"); });
+      requestAnimationFrame(function () { dialogEl.classList.add("is-open"); });
     }
 
     function cerrar() {
-      ficha.classList.remove("is-open");
-      var tarjeta = $(".sheet-card", ficha);
+      dialogEl.classList.remove("is-open");
+      var tarjeta = $(".sheet-card", dialogEl);
       var listo = false;
 
       function fin() {
         if (listo) return;
         listo = true;
-        ficha.close();
+        dialogEl.close();
         if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
       }
 
@@ -828,24 +955,20 @@
       setTimeout(fin, 420);                 // red de seguridad
     }
 
-    document.addEventListener("click", function (e) {
-      var disparador = e.target.closest("[data-abrir]");
-      if (disparador) { abrir(disparador.getAttribute("data-abrir")); return; }
-      if (e.target.closest("[data-sheet-close]")) cerrar();
-    });
-
     /* Tocar fuera de la tarjeta cierra. */
-    ficha.addEventListener("click", function (e) {
-      if (e.target === ficha) cerrar();
+    dialogEl.addEventListener("click", function (e) {
+      if (e.target === dialogEl) cerrar();
     });
 
     /* Escape: lo maneja el navegador, pero queremos la animación de salida. */
-    ficha.addEventListener("cancel", function (e) {
+    dialogEl.addEventListener("cancel", function (e) {
       e.preventDefault();
       cerrar();
     });
 
-    iniciarArrastre(ficha, cerrar);
+    iniciarArrastre(dialogEl, cerrar);
+
+    return { abrir: abrir, cerrar: cerrar };
   }
 
   /* Arrastrar la hoja hacia abajo para cerrarla.
@@ -853,12 +976,12 @@
      · El seguimiento va en window, no en el asa: apenas el dedo baja unos
        píxeles ya salió de esa franja y dejaríamos de recibir eventos.
      · No usamos setPointerCapture, porque redirigiría los eventos al asa y un
-       toque en la "X" nunca llegaría a su propio botón. */
+       toque en algún botón de la cabecera (cerrar) nunca llegaría al suyo. */
   var UMBRAL_ARRASTRE = 6;      // px de movimiento para tomarlo como gesto
-  var UMBRAL_CIERRE = 90;       // px arrastrados para que la ficha se cierre
+  var UMBRAL_CIERRE = 90;       // px arrastrados para que la hoja se cierre
 
   function iniciarArrastre(ficha, cerrar) {
-    var asa = $("[data-sheet-grab]", ficha);
+    var asa = $(".sheet-grab", ficha);
     var tarjeta = $(".sheet-card", ficha);
     if (!asa || !tarjeta) return;
 
@@ -866,7 +989,7 @@
 
     asa.addEventListener("pointerdown", function (e) {
       if (window.matchMedia("(min-width: 720px)").matches) return;  // en escritorio es tarjeta
-      if (e.target.closest("[data-sheet-close]")) return;           // el botón X hace lo suyo
+      if (e.target.closest("button")) return;                       // los botones de la cabecera hacen lo suyo
       activo = true;
       gesto = false;
       puntero = e.pointerId;
@@ -900,6 +1023,73 @@
 
     window.addEventListener("pointerup", soltar);
     window.addEventListener("pointercancel", soltar);
+  }
+
+
+  /* ========================================================================
+     Ficha de producto
+     ======================================================================== */
+  function iniciarFicha() {
+    var ficha = $("[data-sheet]");
+    var hoja = crearHoja(ficha);
+    if (!hoja) return;
+
+    function abrir(id) {
+      var p = productoPorId[id];
+      if (!p) return;
+
+      var img = $("[data-sheet-img]", ficha);
+      var figura = $("[data-sheet-figure]", ficha);
+      if (img) {
+        if (p.imagen) {
+          img.src = p.imagen;
+          img.alt = p.nombre;
+          if (figura) figura.hidden = false;
+        } else if (figura) {
+          figura.hidden = true;
+        }
+      }
+
+      $("[data-sheet-cat]", ficha).textContent = nombreCategoria(p.categoria);
+      $("[data-sheet-name]", ficha).textContent = p.nombre;
+      $("[data-sheet-desc]", ficha).textContent = p.descripcion || "";
+      $("[data-sheet-price]", ficha).textContent = precioTexto(p.precio);
+
+      var nota = $("[data-sheet-note]", ficha);
+      if (nota) {
+        nota.textContent = p.nota || "";
+        nota.hidden = !p.nota;
+      }
+
+      var tags = $("[data-sheet-tags]", ficha);
+      if (tags) {
+        var dieta = etiquetasDieta(p);
+        tags.innerHTML = dieta.map(function (t) {
+          return '<li class="tag tag-diet">' + esc(ETIQUETAS[t].nombre) + "</li>";
+        }).join("");
+        tags.hidden = dieta.length === 0;
+      }
+
+      var pedidoBox = $("[data-sheet-order]", ficha);
+      var stepperBox = $("[data-sheet-stepper]", ficha);
+      if (pedidoBox && stepperBox) {
+        if (PEDIDOS_ACTIVOS) {
+          stepperBox.dataset.id = id;
+          stepperBox.innerHTML = plantillaStepper(id);
+          pedidoBox.hidden = false;
+        } else {
+          pedidoBox.hidden = true;
+        }
+      }
+
+      hoja.abrir();
+    }
+
+    document.addEventListener("click", function (e) {
+      var disparador = e.target.closest("[data-abrir]");
+      if (disparador) { abrir(disparador.getAttribute("data-abrir")); return; }
+      if (e.target.closest("[data-sheet-close]")) hoja.cerrar();
+    });
   }
 
 
@@ -1001,6 +1191,7 @@
     safe(iniciarCategorias, "iniciarCategorias");
     safe(iniciarSpy, "iniciarSpy");
     safe(iniciarFicha, "iniciarFicha");
+    safe(iniciarPedido, "iniciarPedido");
     safe(iniciarVolverArriba, "iniciarVolverArriba");
     safe(iniciarFallbackImagenes, "iniciarFallbackImagenes");
     safe(iniciarApariciones, "iniciarApariciones");
