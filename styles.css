@@ -3,11 +3,12 @@
    MUTAR · Carta digital
    --------------------------------------------------------------------------
    Orden del archivo:
-     1. Tokens de marca        6. Categorías (barra pegajosa)
-     2. Reset y base           7. Favoritos (destacados)
-     3. Utilidades             8. Carta (secciones + filas)
-     4. Barra superior         9. Ficha de producto (bottom sheet)
-     5. Portada y buscador    10. Pie, volver arriba, responsive
+     1. Tokens de marca         7. Categorías (barra pegajosa)
+     2. Reset y base            8. Favoritos (destacados)
+     3. Utilidades              9. Carta (secciones + filas)
+     4. Intro                  10. Ficha de producto (bottom sheet)
+     5. Barra superior         11. Pie, volver arriba, responsive
+     6. Portada y buscador
    ========================================================================== */
 
 
@@ -173,10 +174,120 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
 
 
 /* ==========================================================================
-   4. BARRA SUPERIOR
+   4. INTRO
+   --------------------------------------------------------------------------
+   Sin JavaScript es una sección más, del alto de la primera pantalla
+   (min-height: 100svh): "Explorar la carta" es un link normal a #inicio y el
+   usuario llega scrolleando. La clase "js-intro" la agrega un script chico
+   en el <head> apenas confirma que hay JavaScript, y ahí pasa a pantalla
+   completa fija con la salida animada que arma script.js.
+   ========================================================================== */
+.intro {
+  position: relative;
+  min-height: 100svh;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--sp-6) + env(safe-area-inset-top)) var(--pad)
+           calc(var(--sp-7) + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(120% 90% at 50% 12%, var(--c-verde-suave), transparent 60%),
+    var(--c-crema);
+  text-align: center;
+}
+
+/* Pantalla completa recién con JavaScript confirmado. */
+html.js-intro .intro {
+  position: fixed; inset: 0; z-index: 100;
+  min-height: 100dvh;
+}
+/* Bloquea el scroll del fondo mientras la intro está a pantalla completa.
+   :not(.no-intro) es necesario porque, en una visita repetida, la intro
+   sigue en el DOM sin el atributo [hidden] (sólo se le apaga por CSS): sin
+   este freno, el :has() de abajo se cumpliría igual y trabaría el scroll
+   del menú aunque la intro nunca llegue a mostrarse. */
+html.js-intro:not(.no-intro):has(.intro:not([hidden])) { overflow: hidden; }
+
+/* Ya se vio en esta pestaña: ni siquiera se dibuja. */
+html.no-intro .intro { display: none; }
+
+.intro-body {
+  display: flex; flex-direction: column; align-items: center;
+  max-width: 22rem;
+}
+
+.intro-logo { height: 84px; width: auto; margin-bottom: var(--sp-5); }
+
+.intro-name {
+  font-family: var(--f-titulo); font-weight: 700;
+  font-size: clamp(2.25rem, 12vw, 3rem);
+  letter-spacing: .02em;
+  color: var(--c-verde-hondo);
+  line-height: 1;
+}
+
+.intro-tagline {
+  margin-top: .6rem;
+  font-size: .8125rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--c-tinta-3);
+}
+
+.intro-claim {
+  margin-top: var(--sp-6);
+  font-family: var(--f-titulo); font-style: italic; font-weight: 500;
+  font-size: clamp(1.25rem, 5.6vw, 1.625rem);
+  line-height: 1.25;
+  color: var(--c-tinta);
+}
+
+.intro-cta { margin-top: var(--sp-7); padding-inline: 1.75rem; }
+
+/* Sólo con JavaScript: entrada escalonada y salida hacia el menú.
+   Sin él, todo se ve de una porque no hace falta animar nada. */
+html.js-intro .intro-logo,
+html.js-intro .intro-name,
+html.js-intro .intro-tagline,
+html.js-intro .intro-claim,
+html.js-intro .intro-cta {
+  opacity: 0;
+  animation: introUp .6s var(--ease) both;
+}
+html.js-intro .intro-logo    { animation-delay: .05s; }
+html.js-intro .intro-name    { animation-delay: .5s; }
+html.js-intro .intro-tagline { animation-delay: .95s; }
+html.js-intro .intro-claim   { animation-delay: 1.35s; }
+html.js-intro .intro-cta     { animation-delay: 1.8s; animation-duration: .5s; }
+
+@keyframes introUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+html.js-intro .intro.is-leaving {
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+  opacity: 0;
+  transform: scale(.98);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-intro .intro-logo,
+  html.js-intro .intro-name,
+  html.js-intro .intro-tagline,
+  html.js-intro .intro-claim,
+  html.js-intro .intro-cta {
+    animation: none;
+    opacity: 1;
+  }
+  html.js-intro .intro.is-leaving { transition: opacity .25s linear; }
+}
+
+
+/* ==========================================================================
+   5. BARRA SUPERIOR
    ========================================================================== */
 .topbar {
   position: sticky; top: 0; z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);   /* despega del notch en iPhone */
   background: color-mix(in srgb, var(--c-crema) 88%, transparent);
   border-bottom: 1px solid var(--c-linea-2);
 }
@@ -229,7 +340,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
 
 
 /* ==========================================================================
-   5. PORTADA Y BUSCADOR
+   6. PORTADA Y BUSCADOR
    ========================================================================== */
 .hero {
   position: relative;
@@ -375,10 +486,12 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
 
 
 /* ==========================================================================
-   6. CATEGORÍAS — barra horizontal pegajosa
+   7. CATEGORÍAS — barra horizontal pegajosa
    ========================================================================== */
 .catbar {
-  position: sticky; top: var(--h-topbar); z-index: 30;
+  position: sticky;
+  top: calc(var(--h-topbar) + env(safe-area-inset-top, 0px));
+  z-index: 30;
   margin-top: var(--sp-5);
   background: color-mix(in srgb, var(--c-crema) 92%, transparent);
   border-bottom: 1px solid var(--c-linea-2);
@@ -401,11 +514,24 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--pad);
-  /* difumina los bordes para insinuar que hay más categorías */
+}
+.catbar-scroll::-webkit-scrollbar { display: none; }
+
+/* Degradado muy sutil, sólo del lado donde falta deslizar (lo decide
+   iniciarDesvanecidoCategorias en script.js según el scroll real). Si todas
+   las categorías entran en pantalla, no se dibuja ninguno. */
+.catbar-scroll.can-scroll-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 100%);
+}
+.catbar-scroll.can-scroll-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+.catbar-scroll.can-scroll-left.can-scroll-right {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
           mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
-.catbar-scroll::-webkit-scrollbar { display: none; }
 
 .cat {
   flex: none;
@@ -425,7 +551,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
 
 
 /* ==========================================================================
-   7. FAVORITOS — destacados con foto
+   8. FAVORITOS — destacados con foto
    ========================================================================== */
 .section-head {
   max-width: var(--ancho); margin-inline: auto;
@@ -505,7 +631,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
 
 
 /* ==========================================================================
-   8. CARTA — secciones y filas de producto
+   9. CARTA — secciones y filas de producto
    ========================================================================== */
 .course { padding-top: var(--sp-7); scroll-margin-top: calc(var(--h-stick) + 12px); }
 
@@ -584,29 +710,41 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
   stroke-linecap: round; stroke-linejoin: round;
 }
 
-/* — stepper: botón "+" solo, o "− cantidad +" con algo ya agregado — */
+/* — stepper: botón "+" solo, o "− cantidad +" con algo ya agregado —
+   El círculo visible se mantiene chico (para no romper la fila compacta),
+   pero el área táctil real de cada botón crece con un ::after invisible:
+   36px en el "+" suelto (llega a un cuadrado de 44px, tocable con comodidad)
+   y 32px + 4px de margen en el par −/+ (no se superponen entre sí, porque
+   el espacio libre antes del número los separa más de esos 4px). */
 .stepper-add {
+  position: relative;
   display: grid; place-items: center;
-  width: 30px; height: 30px; border-radius: var(--r-pill);
+  width: 36px; height: 36px; border-radius: var(--r-pill);
   border: 1px solid var(--c-linea);
   color: var(--c-verde);
   transition: background-color .18s var(--ease), transform .18s var(--ease);
 }
+.stepper-add::after { content: ""; position: absolute; inset: -4px; }
 .stepper-add svg {
-  width: 15px; height: 15px;
+  width: 16px; height: 16px;
   fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
 }
 .stepper-add:active { transform: scale(.92); background: var(--c-verde-suave); }
 
 .stepper {
-  display: flex; align-items: center; gap: .45rem;
-  height: 30px; padding: 0 .3rem;
+  display: flex; align-items: center; gap: .5rem;
+  height: 38px; padding: 0 .35rem;
   border-radius: var(--r-pill);
   background: var(--c-verde);
 }
-.stepper-btn { display: grid; place-items: center; width: 24px; height: 24px; color: var(--c-sobre-acento); }
+.stepper-btn {
+  position: relative;
+  display: grid; place-items: center;
+  width: 32px; height: 32px; color: var(--c-sobre-acento);
+}
+.stepper-btn::after { content: ""; position: absolute; inset: -4px; }
 .stepper-btn svg {
-  width: 13px; height: 13px;
+  width: 14px; height: 14px;
   fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round;
 }
 .stepper-btn:active { transform: scale(.85); }
@@ -647,7 +785,7 @@ h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.16; 
 
 
 /* ==========================================================================
-   9. FICHA DE PRODUCTO — bottom sheet
+   10. FICHA DE PRODUCTO — bottom sheet
    ========================================================================== */
 .sheet {
   width: 100%; max-width: 34rem;
@@ -754,7 +892,7 @@ html:has(dialog[open]) { overflow: hidden; }
 
 
 /* ==========================================================================
-   10. PIE, VOLVER ARRIBA Y RESPONSIVE
+   11. PIE, VOLVER ARRIBA Y RESPONSIVE
    ========================================================================== */
 .site-footer {
   max-width: var(--ancho); margin: var(--sp-8) auto 0;

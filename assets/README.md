@@ -58,7 +58,7 @@ ir sumando fotos producto por producto sin que Favoritos se llene de más.
 ### Cómo cambiar una foto
 
 1. Guardá la foto real en esta carpeta, por ejemplo `flat-white.webp`.
-2. En `script.js`, apuntá el producto al archivo nuevo:
+2. En `src/data/menu.js`, apuntá el producto al archivo nuevo:
 
 ```js
 imagen: "assets/images/flat-white.webp",

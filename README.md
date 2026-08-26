@@ -5,26 +5,31 @@ JavaScript puros: no hay build, ni npm, ni dependencias. Se sube por FTP a
 Hostinger (o a cualquier hosting estático) arrastrando la carpeta y listo.
 
 ```
-index.html      estructura
+index.html      estructura (incluye la intro)
 styles.css      diseño (la paleta está toda arriba de todo)
-script.js       la carta + la lógica
+script.js       toda la lógica: carta, buscador, intro, pedido, etc.
 .htaccess       cabeceras de caché para Hostinger/Apache
+src/
+  config/
+    business.js   datos del local + businessConfig (LOCAL, ver §2)
+  data/
+    menu.js       categorías, etiquetas y productos (CARTA, ver §1)
 assets/
   logo/         el logo de MUTAR
   images/       portada y fotos de productos
   icons/        favicon y ícono para la pantalla de inicio
 ```
 
-Sin librerías externas. La primera carga son unos **99 KB** sin comprimir
-(~30 KB con gzip). El logo en tamaño original queda en `assets/logo/` como
-archivo fuente: la página no lo descarga, usa la versión chica.
+Sin librerías externas ni build. `business.js` y `menu.js` son scripts
+comunes (no módulos ES) a propósito: así el sitio sigue abriendo con doble
+clic sobre `index.html` (`file://`), sin servidor.
 
 ---
 
 ## 1. Editar la carta
 
-Todo lo que cambia con el tiempo está al principio de `script.js`, en el bloque
-marcado como **BLOQUE EDITABLE**. No hace falta tocar el HTML ni el CSS.
+Todo lo que cambia con el tiempo está en `src/data/menu.js`. No hace falta
+tocar el HTML, el CSS ni el resto del JavaScript.
 
 ### Cambiar un precio
 
@@ -54,8 +59,8 @@ Copiá una línea existente y cambiá los datos. Lo único obligatorio es
 | `descripcion` | Una línea corta. Se puede omitir |
 | `precio` | Entero en pesos. `0` muestra "Consultar" |
 | `etiquetas` | Claves de `ETIQUETAS`. Alimentan los filtros y el buscador |
-| `destacado` | `true` → aparece en Favoritos, muestra foto y abre la ficha |
-| `imagen` | Ruta de la foto. Sólo hace falta si es destacado |
+| `destacado` | `true` → aparece además en "Favoritos" |
+| `imagen` | Ruta de la foto. Cualquier producto con `imagen` se ve con foto y abre su ficha al tocarlo, sea o no `destacado` |
 | `nota` | Texto extra que se ve al abrir la ficha |
 
 ### Sacar un producto de la carta
@@ -76,8 +81,8 @@ carta: si ningún producto es `sintacc`, el filtro "Sin TACC" no aparece.
 
 ## 2. Datos del local
 
-También en `script.js`, en el objeto `LOCAL`. Están cargados con los datos
-reales publicados por MUTAR:
+En `src/config/business.js`, en el objeto `LOCAL`. Están cargados con los
+datos reales publicados por MUTAR:
 
 ```js
 direccion: "Bv. Oreste Botturi esq. Independencia",
@@ -134,9 +139,43 @@ horarioSemanal: {
 actualizar `horarioSemanal` **y** el texto de `horarios`, que es el que se ve
 en el pie.
 
+### Prender y apagar funciones (`businessConfig`)
+
+También en `src/config/business.js`, al lado de `LOCAL`:
+
+```js
+var businessConfig = {
+  skipIntroOnRevisit:   true,   // recargar en la misma pestaña salta la intro
+  enableSearch:         true,   // buscador y filtros
+  enableProductModal:   true,   // ficha de producto al tocar una foto
+  enableWhatsAppOrdering: true  // botones "+" y pedido por WhatsApp
+};
+```
+
+Cada llave apaga su función sin tocar el resto del código: por ejemplo, poner
+`enableSearch: false` esconde el buscador entero, ícono del header incluido.
+`enableWhatsAppOrdering` necesita además que `LOCAL.whatsapp` tenga un
+número: las dos condiciones tienen que cumplirse.
+
 ---
 
-## 3. Marca y recursos
+## 3. La intro
+
+Se ve una sola vez por pestaña del navegador: logo, "MUTAR", "Coffee &
+Gastro", una frase y por último el botón "Explorar la carta" — en ese orden,
+con una entrada suave de alrededor de 2,2 segundos en total.
+
+Si `businessConfig.skipIntroOnRevisit` está en `true` (por defecto), recargar
+la página o volver a entrar durante la misma sesión del navegador salta
+directo al menú. Se guarda con `sessionStorage` (nunca cookies) y se borra
+solo al cerrar la pestaña. Con `false`, la intro se ve siempre.
+
+Sin JavaScript, "Explorar la carta" es un link común que baja hasta el menú:
+la intro nunca deja a nadie encerrado sin poder ver la carta.
+
+---
+
+## 4. Marca y recursos
 
 ### Logo
 
@@ -186,16 +225,17 @@ y cambiar una ruta.
 
 ---
 
-## 4. Publicar
+## 5. Publicar
 
-1. Poner `MODO_DEMO = false` en `script.js` cuando la carta sea la real
-   (apaga el aviso de "carta de ejemplo").
-2. Subir por FTP el contenido de la carpeta a `public_html/`.
+1. Poner `MODO_DEMO = false` en `src/config/business.js` cuando la carta sea
+   la real (apaga el aviso de "carta de ejemplo").
+2. Subir por FTP el contenido de la carpeta a `public_html/` (incluida `src/`).
 3. **Subir el `.htaccess`** — sin él, Hostinger sirve la versión vieja del CSS
    y el JS hasta 30 días después de actualizar.
-4. Subir cambios de `styles.css` o `script.js` implica cambiar el `?v=` en
-   `index.html`. Hoy dice `?v=20260825`: poné la fecha del día
-   (`?v=20260901`, etc.). Eso obliga al navegador a bajar la versión nueva.
+4. Subir cambios de `styles.css`, `script.js`, `business.js` o `menu.js`
+   implica cambiar el `?v=` de ESE archivo en `index.html`. Hoy dice
+   `?v=20260826`: poné la fecha del día (`?v=20260901`, etc.) en el/los que
+   hayan cambiado. Eso obliga al navegador a bajar la versión nueva.
 
 Para probar en la computadora antes de subir, alcanza con abrir `index.html`
 con doble clic: el sitio no usa módulos ni `fetch`, así que funciona
@@ -203,20 +243,26 @@ directamente desde el disco.
 
 ---
 
-## 5. Decisiones que conviene conocer
+## 6. Decisiones que conviene conocer
 
 - **Sin librerías.** El sitio se abre desde un QR, muchas veces con datos
   móviles: cada kilobyte cuenta. No hay GSAP, ni jQuery, ni frameworks.
+- **`business.js` y `menu.js` no son módulos ES.** Un `<script type="module">`
+  no funciona abriendo la página con doble clic (`file://` lo bloquea por
+  CORS). Por eso son scripts comunes que definen variables globales, igual
+  que siempre: se cargan antes que `script.js` y éste las usa tal cual.
 - **La carta la dibuja el JavaScript**, para poder editarla desde un único
   lugar. A cambio, si el JavaScript no corre, se ve un aviso pidiendo
-  activarlo; el encabezado, la portada y el pie con los datos del local siguen
-  visibles igual.
-- **Sólo los destacados llevan foto.** Una lista donde todo es una tarjeta con
-  imagen se lee peor y pesa más. Los productos comunes son filas limpias:
-  nombre, descripción y precio.
+  activarlo; el encabezado, la portada, la intro y el pie con los datos del
+  local siguen visibles igual.
+- **Cualquier producto con `imagen` lleva foto**, sea o no `destacado`. Los
+  productos sin foto quedan como filas limpias: nombre, descripción y precio,
+  para que la carta se pueda barrer de un vistazo sin volverse interminable.
 - **Las animaciones no se apagan con `prefers-reduced-motion`**, salvo el
-  zoom de la portada y el scroll suave. Windows activa esa preferencia por
-  defecto en muchos equipos y apagarlo todo dejaría la carta inerte.
+  zoom de la portada, el scroll suave y la entrada escalonada de la intro
+  (esa sí se apaga: con la preferencia activada, la intro aparece de una).
+  Windows activa esa preferencia por defecto en muchos equipos y apagar todo
+  lo demás dejaría la carta inerte.
 - **Modo claro únicamente.** Se puede agregar modo oscuro redefiniendo las
   variables de marca dentro de `@media (prefers-color-scheme: dark)`.
 - **El estado "abierto/cerrado" usa la hora del celular** de quien mira la
