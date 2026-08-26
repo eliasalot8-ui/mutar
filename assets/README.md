@@ -40,17 +40,25 @@ perfil de Instagram.
 | Archivo | Qué es | Reemplazar por |
 |---|---|---|
 | `hero-local.svg` | Portada | Una foto apaisada del local o de la barra. Ideal 1600×960 px. |
-| `placeholder-cafe.svg` | Foto de producto | Foto del destacado correspondiente. Ideal 800×600 px. |
-| `placeholder-frio.svg` | ídem | ídem |
-| `placeholder-brunch.svg` | ídem | ídem |
-| `placeholder-dulce.svg` | ídem | ídem |
-| `placeholder-salado.svg` | ídem | ídem |
-| `placeholder-compartir.svg` | ídem | ídem |
+| `placeholder-cafe.svg` | Foto de producto (Flat white) | Foto del producto correspondiente. Ideal 800×600 px. |
+| `placeholder-latte.svg` | Foto de producto (Latte) | ídem |
+| `placeholder-frio.svg` | Foto de producto (Cold brew) | ídem |
+| `placeholder-brunch.svg` | Foto de producto (Desayuno MUTAR) | ídem |
+| `placeholder-tostadas.svg` | Foto de producto (Tostadas de campo) | ídem |
+| `placeholder-dulce.svg` | Foto de producto (Cheesecake) | ídem |
+| `placeholder-medialuna.svg` | Foto de producto (Medialuna) | ídem |
+| `placeholder-salado.svg` | Foto de producto (Avocado toast) | ídem |
+| `placeholder-compartir.svg` | Foto de producto (Tabla MUTAR) | ídem |
+
+Cualquier producto de `CARTA` con el campo `imagen` cargado se muestra con
+miniatura y abre su ficha al tocarlo — no hace falta que sea `destacado`
+(eso sólo decide si además aparece en el carrusel de Favoritos). Así se puede
+ir sumando fotos producto por producto sin que Favoritos se llene de más.
 
 ### Cómo cambiar una foto
 
 1. Guardá la foto real en esta carpeta, por ejemplo `flat-white.webp`.
-2. En `script.js`, apuntá el producto al archivo nuevo:
+2. En `src/data/menu.js`, apuntá el producto al archivo nuevo:
 
 ```js
 imagen: "assets/images/flat-white.webp",

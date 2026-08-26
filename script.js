@@ -7,256 +7,15 @@
   "use strict";
 
   /* ========================================================================
-     ██  BLOQUE EDITABLE  ██  Todo lo que cambia con el tiempo vive acá.
+     Datos y configuración
      ------------------------------------------------------------------------
-     Para actualizar la carta no hace falta tocar el HTML ni el resto del JS:
-     alcanza con editar LOCAL, CATEGORIAS y CARTA.
+     LOCAL, businessConfig, MODO_DEMO → src/config/business.js
+     CATEGORIAS, ETIQUETAS, CARTA     → src/data/menu.js
+     Los dos se cargan antes que este archivo (ver index.html) y definen
+     variables globales a propósito, así que están disponibles acá abajo tal
+     cual siempre estuvieron. Para actualizar la carta o los datos del local
+     no hace falta tocar este archivo.
      ======================================================================== */
-
-  /* Poner en false cuando la carta tenga los productos y precios reales.
-     Con true se muestra el aviso de "carta de ejemplo" arriba de todo. */
-  var MODO_DEMO = true;
-
-  var LOCAL = {
-    nombre: "MUTAR",
-
-    direccion: "Bv. Oreste Botturi esq. Independencia",
-    ciudad: "San Guillermo, Santa Fe",
-
-    /* Texto libre que se muestra en el pie. */
-    horarios: "Miércoles a domingo · 8 a 11 y 16 a 20 h",
-
-    /* Usuario de Instagram sin @. Dejar "" para ocultar el acceso. */
-    instagram: "mutarcoffeeandgastro",
-
-    /* Búsqueda por dirección. Si tienen ficha de Google Business, conviene
-       reemplazarlo por el enlace corto del local. */
-    maps: "https://www.google.com/maps/search/?api=1&query=" +
-          encodeURIComponent("Bv. Oreste Botturi esq. Independencia, San Guillermo, Santa Fe"),
-
-    /* Sólo si es un número público del negocio. Formato internacional sin +,
-       espacios ni guiones (ej: "5493562123456"). Dejar "" para ocultarlo. */
-    whatsapp: "",
-
-    /* Horario estructurado: la portada muestra un punto de color con
-       "Abierto ahora" o "Cerrado ahora". 0 = domingo … 6 = sábado.
-       ⚠️ Corresponde al horario de agosto publicado por el local. Si cambia
-       por temporada, actualizar acá y también el texto de `horarios`. */
-    horarioSemanal: {
-      0: [["08:00", "11:00"], ["16:00", "20:00"]],   // domingo
-      1: [],                                          // lunes — cerrado
-      2: [],                                          // martes — cerrado
-      3: [["08:00", "11:00"], ["16:00", "20:00"]],   // miércoles
-      4: [["08:00", "11:00"], ["16:00", "20:00"]],   // jueves
-      5: [["08:00", "11:00"], ["16:00", "20:00"]],   // viernes
-      6: [["08:00", "11:00"], ["16:00", "20:00"]]    // sábado
-    }
-  };
-
-  /* El orden de este array es el orden de la carta y de la barra de categorías. */
-  var CATEGORIAS = [
-    { id: "cafe",      nombre: "Café" },
-    { id: "frios",     nombre: "Fríos" },
-    { id: "desayunos", nombre: "Desayunos y meriendas" },
-    { id: "salado",    nombre: "Salado" },
-    { id: "dulce",     nombre: "Pastelería" },
-    { id: "compartir", nombre: "Para compartir" }
-  ];
-
-  /* Etiquetas disponibles. Las de tipo "dieta" se muestran junto al producto;
-     el resto sólo sirven para los filtros rápidos. */
-  var ETIQUETAS = {
-    concafe:  { nombre: "Con café",  filtro: true },
-    sincafe:  { nombre: "Sin café",  filtro: true },
-    caliente: { nombre: "Caliente",  filtro: true },
-    frio:     { nombre: "Frío",      filtro: true },
-    dulce:    { nombre: "Dulce",     filtro: true },
-    salado:   { nombre: "Salado",    filtro: true },
-    sintacc:  { nombre: "Sin TACC",  filtro: true, dieta: true },
-    veggie:   { nombre: "Veggie",    filtro: false, dieta: true }
-  };
-
-  /* ------------------------------------------------------------------------
-     CARTA
-     ------------------------------------------------------------------------
-     ⚠️ DATOS PROVISORIOS. Estos productos y precios son de ejemplo: sirven para
-     ver la carta funcionando, NO son la carta real de MUTAR. Reemplazar por la
-     carta verdadera antes de publicar y poner MODO_DEMO = false.
-
-     Campos de cada producto:
-       id          único, en minúsculas
-       nombre      cómo se lee en la carta
-       categoria   id de una de las CATEGORIAS de arriba
-       descripcion una línea corta (opcional)
-       precio      número entero en pesos, sin puntos. 0 = "Consultar"
-       etiquetas   claves de ETIQUETAS (opcional)
-       destacado   true para que aparezca en "Favoritos" y abra su ficha
-       imagen      ruta dentro de assets/images (sólo hace falta si es destacado)
-       nota        texto extra que se ve al abrir la ficha (opcional)
-     --------------------------------------------------------------------- */
-  var CARTA = [
-    /* — Café — */
-    { id: "espresso", nombre: "Espresso", categoria: "cafe",
-      descripcion: "Corto, de cuerpo intenso.", precio: 2200,
-      etiquetas: ["concafe", "caliente"] },
-
-    { id: "cortado", nombre: "Cortado", categoria: "cafe",
-      descripcion: "Espresso con un toque de leche.", precio: 2600,
-      etiquetas: ["concafe", "caliente"] },
-
-    { id: "flat-white", nombre: "Flat white", categoria: "cafe",
-      descripcion: "Doble espresso y leche texturada.", precio: 3600,
-      etiquetas: ["concafe", "caliente"], destacado: true,
-      imagen: "assets/images/placeholder-cafe.svg",
-      nota: "Se puede pedir con leche de almendras o de avena." },
-
-    { id: "latte", nombre: "Latte", categoria: "cafe",
-      descripcion: "Suave, con más leche que espuma.", precio: 3600,
-      etiquetas: ["concafe", "caliente"] },
-
-    { id: "capuccino", nombre: "Capuccino", categoria: "cafe",
-      descripcion: "Con cacao espolvoreado.", precio: 3700,
-      etiquetas: ["concafe", "caliente"] },
-
-    { id: "filtrado", nombre: "Filtrado del día", categoria: "cafe",
-      descripcion: "Método V60 con el grano de la semana.", precio: 3900,
-      etiquetas: ["concafe", "caliente"] },
-
-    { id: "submarino", nombre: "Submarino", categoria: "cafe",
-      descripcion: "Leche caliente y barra de chocolate.", precio: 3800,
-      etiquetas: ["sincafe", "caliente", "dulce"] },
-
-    { id: "te-hebras", nombre: "Té de hebras", categoria: "cafe",
-      descripcion: "Negro, verde o rojo.", precio: 2600,
-      etiquetas: ["sincafe", "caliente"] },
-
-    /* — Fríos — */
-    { id: "iced-latte", nombre: "Iced latte", categoria: "frios",
-      descripcion: "Espresso, leche fría y hielo.", precio: 3900,
-      etiquetas: ["concafe", "frio"] },
-
-    { id: "cold-brew", nombre: "Cold brew", categoria: "frios",
-      descripcion: "Extracción en frío de 18 horas.", precio: 4100,
-      etiquetas: ["concafe", "frio"], destacado: true,
-      imagen: "assets/images/placeholder-frio.svg",
-      nota: "Más dulce y menos ácido que un café caliente. Se sirve sin azúcar." },
-
-    { id: "espresso-tonic", nombre: "Espresso tónic", categoria: "frios",
-      descripcion: "Agua tónica, cítrico y espresso.", precio: 4400,
-      etiquetas: ["concafe", "frio"] },
-
-    { id: "frappe", nombre: "Frappé de café", categoria: "frios",
-      descripcion: "Batido, bien frío, con crema.", precio: 4600,
-      etiquetas: ["concafe", "frio", "dulce"] },
-
-    { id: "limonada", nombre: "Limonada de jengibre y menta", categoria: "frios",
-      descripcion: "Casera, con fruta natural.", precio: 3400,
-      etiquetas: ["sincafe", "frio"] },
-
-    { id: "licuado", nombre: "Licuado de frutilla y banana", categoria: "frios",
-      descripcion: "Con leche o con agua.", precio: 4200,
-      etiquetas: ["sincafe", "frio", "veggie"] },
-
-    { id: "gaseosa", nombre: "Gaseosa o agua saborizada", categoria: "frios",
-      descripcion: "Línea completa, 500 ml.", precio: 2400,
-      etiquetas: ["sincafe", "frio"] },
-
-    /* — Desayunos y meriendas — */
-    { id: "desayuno-mutar", nombre: "Desayuno MUTAR", categoria: "desayunos",
-      descripcion: "Café a elección, jugo exprimido, tostado de campo y medialuna.",
-      precio: 8900, etiquetas: ["concafe", "caliente"], destacado: true,
-      imagen: "assets/images/placeholder-brunch.svg",
-      nota: "Disponible hasta las 12. La infusión se puede cambiar por té o submarino." },
-
-    { id: "merienda-dulce", nombre: "Merienda dulce", categoria: "desayunos",
-      descripcion: "Infusión, dos medialunas y porción de budín.", precio: 7200,
-      etiquetas: ["caliente", "dulce"] },
-
-    { id: "desayuno-bowl", nombre: "Bowl de yogur y granola", categoria: "desayunos",
-      descripcion: "Yogur natural, granola casera, fruta de estación e infusión.",
-      precio: 8400, etiquetas: ["veggie", "dulce"] },
-
-    { id: "tostadas-campo", nombre: "Tostadas de campo", categoria: "desayunos",
-      descripcion: "Pan de masa madre, manteca y mermelada.", precio: 4600,
-      etiquetas: ["caliente", "veggie", "dulce"] },
-
-    /* — Salado — */
-    { id: "tostado", nombre: "Tostado de jamón y queso", categoria: "salado",
-      descripcion: "Pan de masa madre, jamón natural y queso.", precio: 5900,
-      etiquetas: ["caliente", "salado"] },
-
-    { id: "avocado-toast", nombre: "Avocado toast", categoria: "salado",
-      descripcion: "Palta, huevo pochado, semillas y lima.", precio: 8600,
-      etiquetas: ["salado", "veggie"], destacado: true,
-      imagen: "assets/images/placeholder-salado.svg",
-      nota: "Se puede pedir sin huevo. Consultá por la versión sin TACC." },
-
-    { id: "sandwich-pollo", nombre: "Sándwich de pollo", categoria: "salado",
-      descripcion: "Pollo grillado, rúcula, tomate y alioli.", precio: 8200,
-      etiquetas: ["salado"] },
-
-    { id: "croque", nombre: "Croque madame", categoria: "salado",
-      descripcion: "Jamón, queso gratinado y huevo a la plancha.", precio: 8900,
-      etiquetas: ["caliente", "salado"] },
-
-    { id: "tarta-dia", nombre: "Tarta del día", categoria: "salado",
-      descripcion: "Consultá la variedad de hoy.", precio: 6800,
-      etiquetas: ["salado", "veggie"] },
-
-    { id: "ensalada", nombre: "Ensalada de estación", categoria: "salado",
-      descripcion: "Verdes, semillas y vinagreta de la casa.", precio: 7900,
-      etiquetas: ["salado", "veggie", "sintacc"] },
-
-    /* — Pastelería — */
-    { id: "medialuna", nombre: "Medialuna", categoria: "dulce",
-      descripcion: "De manteca, hecha en casa.", precio: 1300,
-      etiquetas: ["dulce"] },
-
-    { id: "budin", nombre: "Budín de limón y amapolas", categoria: "dulce",
-      descripcion: "Porción generosa.", precio: 3200,
-      etiquetas: ["dulce", "veggie"] },
-
-    { id: "cheesecake", nombre: "Cheesecake de frutos rojos", categoria: "dulce",
-      descripcion: "Base de galleta y coulis casero.", precio: 5400,
-      etiquetas: ["dulce", "frio"], destacado: true,
-      imagen: "assets/images/placeholder-dulce.svg",
-      nota: "Sale de heladera: pedila con unos minutos de anticipación." },
-
-    { id: "alfajor", nombre: "Alfajor de maicena", categoria: "dulce",
-      descripcion: "Dulce de leche y coco.", precio: 2200,
-      etiquetas: ["dulce"] },
-
-    { id: "brownie", nombre: "Brownie con nuez", categoria: "dulce",
-      descripcion: "Húmedo, con chocolate semiamargo.", precio: 3600,
-      etiquetas: ["dulce", "sintacc"] },
-
-    { id: "cookie", nombre: "Cookie de chocolate", categoria: "dulce",
-      descripcion: "Crocante afuera, tierna adentro.", precio: 2600,
-      etiquetas: ["dulce"] },
-
-    { id: "torta-dia", nombre: "Torta del día", categoria: "dulce",
-      descripcion: "Preguntá por la de hoy.", precio: 4900,
-      etiquetas: ["dulce"] },
-
-    /* — Para compartir — */
-    { id: "tabla-mutar", nombre: "Tabla MUTAR", categoria: "compartir",
-      descripcion: "Quesos, fiambres, tostadas y encurtidos.", precio: 18500,
-      etiquetas: ["salado"], destacado: true,
-      imagen: "assets/images/placeholder-compartir.svg",
-      nota: "Pensada para dos personas. Se puede adaptar a versión vegetariana." },
-
-    { id: "papas", nombre: "Papas rústicas con cheddar", categoria: "compartir",
-      descripcion: "Con verdeo y crema ácida.", precio: 7600,
-      etiquetas: ["caliente", "salado"] },
-
-    { id: "mesa-dulce", nombre: "Mesa dulce para dos", categoria: "compartir",
-      descripcion: "Selección de pastelería del día y dos infusiones.", precio: 15900,
-      etiquetas: ["dulce", "caliente"] }
-  ];
-
-  /* ██  FIN DEL BLOQUE EDITABLE  ██
-     De acá para abajo está la lógica; normalmente no hace falta tocarla.
-     ==================================================================== */
 
 
   /* ========================================================================
@@ -422,6 +181,160 @@
 
 
   /* ========================================================================
+     Pedido — arma el mensaje de WhatsApp con lo que el cliente eligió
+     ------------------------------------------------------------------------
+     Sólo se activa si LOCAL.whatsapp tiene un número cargado: mientras esté
+     vacío, ningún control de "agregar" se dibuja y el botón flotante del
+     pedido queda oculto. Apenas se carga el número, aparece solo.
+     ======================================================================== */
+  var PEDIDOS_ACTIVOS = !!LOCAL.whatsapp && businessConfig.enableWhatsAppOrdering;
+  var CLAVE_PEDIDO = "mutarPedido";
+
+  function cargarPedido() {
+    try {
+      var guardado = JSON.parse(localStorage.getItem(CLAVE_PEDIDO) || "{}");
+      return guardado && typeof guardado === "object" ? guardado : {};
+    } catch (e) { return {}; }
+  }
+
+  var pedido = PEDIDOS_ACTIVOS ? cargarPedido() : {};
+
+  function guardarPedido() {
+    try { localStorage.setItem(CLAVE_PEDIDO, JSON.stringify(pedido)); } catch (e) {}
+  }
+
+  function totalPedido() {
+    return Object.keys(pedido).reduce(function (n, id) { return n + pedido[id]; }, 0);
+  }
+
+  function totalPedidoPrecio() {
+    return Object.keys(pedido).reduce(function (suma, id) {
+      var p = productoPorId[id];
+      if (!p || !p.precio) return suma;
+      return suma + p.precio * pedido[id];
+    }, 0);
+  }
+
+  /* Botón "+" solo, o "− cantidad +" una vez que hay al menos uno agregado. */
+  function plantillaStepper(id) {
+    var qty = pedido[id] || 0;
+    if (!qty) {
+      return '<button class="stepper-add" type="button" data-add="' + esc(id) + '" ' +
+             'aria-label="Agregar al pedido">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>' +
+      "</button>";
+    }
+    return '<div class="stepper">' +
+      '<button class="stepper-btn" type="button" data-sub="' + esc(id) + '" aria-label="Quitar uno">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>' +
+      "</button>" +
+      '<span class="stepper-qty" aria-live="polite">' + qty + "</span>" +
+      '<button class="stepper-btn" type="button" data-add="' + esc(id) + '" aria-label="Agregar uno">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>' +
+      "</button>" +
+    "</div>";
+  }
+
+  /* Después de cambiar una cantidad, todos los steppers a la vista (la carta
+     y, si está abierta, la ficha) tienen que reflejar el número nuevo. */
+  function refrescarSteppers() {
+    $$("[data-stepper]").forEach(function (el) {
+      el.innerHTML = plantillaStepper(el.getAttribute("data-stepper"));
+    });
+
+    var enFicha = $("[data-sheet-stepper]");
+    if (enFicha && enFicha.dataset.id) enFicha.innerHTML = plantillaStepper(enFicha.dataset.id);
+  }
+
+  function plantillaOrderRow(id) {
+    var p = productoPorId[id];
+    var qty = pedido[id] || 0;
+    if (!p || !qty) return "";
+    return '<li class="order-row">' +
+      '<div class="order-row-main">' +
+        '<p class="order-row-name">' + esc(p.nombre) + "</p>" +
+        '<p class="order-row-price">' + esc(precioTexto(p.precio)) + " c/u</p>" +
+      "</div>" +
+      '<div class="item-stepper" data-stepper="' + esc(id) + '">' + plantillaStepper(id) + "</div>" +
+    "</li>";
+  }
+
+  /* El formato pedido: "Hola MUTAR, quisiera pedir:" y una línea por producto. */
+  function mensajePedido() {
+    var lineas = Object.keys(pedido)
+      .filter(function (id) { return pedido[id] > 0 && productoPorId[id]; })
+      .map(function (id) { return pedido[id] + " " + productoPorId[id].nombre; });
+    return "Hola MUTAR, quisiera pedir:\n" + lineas.join("\n");
+  }
+
+  function refrescarOrderSheet() {
+    var lista = $("[data-order-list]");
+    if (!lista) return;
+
+    var vacio = $("[data-order-empty]");
+    var total = $("[data-order-total]");
+    var boton = $("[data-order-whatsapp]");
+    var ids = Object.keys(pedido).filter(function (id) { return pedido[id] > 0; });
+
+    lista.innerHTML = ids.map(plantillaOrderRow).join("");
+    lista.hidden = ids.length === 0;
+    if (vacio) vacio.hidden = ids.length > 0;
+
+    var precio = totalPedidoPrecio();
+    if (total) {
+      total.hidden = ids.length === 0 || precio <= 0;
+      total.textContent = "Total: " + precioTexto(precio);
+    }
+    if (boton) {
+      boton.hidden = ids.length === 0;
+      boton.href = "https://wa.me/" + LOCAL.whatsapp + "?text=" + encodeURIComponent(mensajePedido());
+    }
+  }
+
+  function montarCartFab() {
+    var boton = $("[data-cart-open]");
+    if (!boton) return;
+    var total = totalPedido();
+    boton.hidden = !PEDIDOS_ACTIVOS || total === 0;
+    var contador = $("[data-cart-count]", boton);
+    if (contador) contador.textContent = total;
+  }
+
+  function cambiarCantidad(id, delta) {
+    var nueva = Math.max(0, (pedido[id] || 0) + delta);
+    if (nueva) pedido[id] = nueva; else delete pedido[id];
+
+    guardarPedido();
+    refrescarSteppers();
+    refrescarOrderSheet();
+    montarCartFab();
+  }
+
+  function iniciarPedido() {
+    montarCartFab();
+
+    /* Delegado siempre: sin steppers en pantalla (PEDIDOS_ACTIVOS en falso)
+       estos selectores simplemente no encuentran nada que hacer. */
+    document.addEventListener("click", function (e) {
+      var mas = e.target.closest("[data-add]");
+      if (mas) { cambiarCantidad(mas.getAttribute("data-add"), 1); return; }
+      var menos = e.target.closest("[data-sub]");
+      if (menos) { cambiarCantidad(menos.getAttribute("data-sub"), -1); return; }
+    });
+
+    if (!PEDIDOS_ACTIVOS) return;
+
+    var hoja = crearHoja($("[data-order-sheet]"));
+    if (!hoja) return;
+
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-cart-open]")) { refrescarOrderSheet(); hoja.abrir(); return; }
+      if (e.target.closest("[data-order-close]")) hoja.cerrar();
+    });
+  }
+
+
+  /* ========================================================================
      Construcción de la carta
      ======================================================================== */
   function plantillaEtiquetas(p) {
@@ -433,11 +346,11 @@
   }
 
   /* Una fila de producto.
-     · Producto normal: fila plana, nombre a la izquierda y precio a la derecha.
-       Es lo que hace que la carta se pueda barrer de un vistazo.
-     · Producto destacado: suma miniatura y ficha. El precio pasa debajo de la
-       descripción para que el nombre no quede estrangulado entre el precio y
-       la foto.
+     · Producto sin foto: fila plana, nombre a la izquierda y precio a la
+       derecha. Es lo que hace que la carta se pueda barrer de un vistazo.
+     · Producto con foto (tenga o no `destacado`): suma miniatura y ficha. El
+       precio pasa debajo de la descripción para que el nombre no quede
+       estrangulado entre el precio y la foto.
      El botón "Ver más" se estira por CSS sobre toda la fila, así se puede
      tocar en cualquier parte sin meter títulos ni párrafos dentro de un
      <button> (sería HTML inválido y confunde a los lectores de pantalla). */
@@ -449,24 +362,30 @@
 
     var precio = '<p class="item-price">' + esc(precioTexto(p.precio)) + "</p>";
 
-    if (!p.destacado) {
+    if (!p.imagen) {
+      var stepper = PEDIDOS_ACTIVOS
+        ? '<div class="item-stepper" data-stepper="' + esc(p.id) + '">' + plantillaStepper(p.id) + "</div>"
+        : "";
       return '<li class="item"><div class="item-row">' +
         '<div class="item-main">' + texto + "</div>" +
-        precio +
+        '<div class="item-end">' + precio + stepper + "</div>" +
       "</div></li>";
     }
 
     var img = p.imagen || IMG_FALLBACK;
-    return '<li class="item item-with-thumb"><div class="item-row">' +
-      '<div class="item-main">' +
-        texto +
-        precio +
-        '<button class="item-open" type="button" data-abrir="' + esc(p.id) + '" ' +
+    var verMas = businessConfig.enableProductModal
+      ? '<button class="item-open" type="button" data-abrir="' + esc(p.id) + '" ' +
                 'aria-label="Ver más sobre ' + esc(p.nombre) + '">' +
           '<span class="item-more">Ver más' +
             '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>' +
           "</span>" +
-        "</button>" +
+        "</button>"
+      : "";
+    return '<li class="item item-with-thumb"><div class="item-row">' +
+      '<div class="item-main">' +
+        texto +
+        precio +
+        verMas +
       "</div>" +
       '<span class="item-thumb">' +
         '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" ' +
@@ -625,6 +544,14 @@
   }
 
   function iniciarBuscador() {
+    if (!businessConfig.enableSearch) {
+      var finder = $(".finder");
+      if (finder) finder.hidden = true;
+      var accesoBusqueda = $("[data-search-open]");
+      if (accesoBusqueda) accesoBusqueda.hidden = true;
+      return;
+    }
+
     var input = $("[data-search]");
     var limpiar = $("[data-search-clear]");
 
@@ -665,6 +592,18 @@
 
     var reset = $("[data-reset]");
     if (reset) reset.addEventListener("click", limpiarBusqueda);
+
+    /* Acceso desde el header: lleva hasta el buscador (que ya está siempre
+       visible arriba de la carta) y le da foco, en vez de duplicar la
+       interfaz de búsqueda en dos lugares distintos. */
+    var accesoHeader = $("[data-search-open]");
+    if (accesoHeader && input) {
+      accesoHeader.addEventListener("click", function () {
+        var y = input.getBoundingClientRect().top + window.scrollY - altoPegajoso() - 16;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        input.focus({ preventScroll: true });
+      });
+    }
   }
 
 
@@ -757,66 +696,33 @@
 
 
   /* ========================================================================
-     Ficha de producto (bottom sheet)
+     Hoja deslizable genérica (bottom sheet)
+     ------------------------------------------------------------------------
+     La ficha de producto y el resumen del pedido son dos <dialog class="sheet">
+     con la misma animación y el mismo gesto de arrastre hacia abajo: esta
+     función arma ese comportamiento una sola vez y cada una la usa.
      ======================================================================== */
-  function iniciarFicha() {
-    var ficha = $("[data-sheet]");
-    if (!ficha || typeof ficha.showModal !== "function") return;
+  function crearHoja(dialogEl) {
+    if (!dialogEl || typeof dialogEl.showModal !== "function") return null;
 
     var ultimoFoco = null;
 
-    function abrir(id) {
-      var p = productoPorId[id];
-      if (!p) return;
-
+    function abrir() {
       ultimoFoco = document.activeElement;
-
-      var img = $("[data-sheet-img]", ficha);
-      var figura = $("[data-sheet-figure]", ficha);
-      if (img) {
-        if (p.imagen) {
-          img.src = p.imagen;
-          img.alt = p.nombre;
-          if (figura) figura.hidden = false;
-        } else if (figura) {
-          figura.hidden = true;
-        }
-      }
-
-      $("[data-sheet-cat]", ficha).textContent = nombreCategoria(p.categoria);
-      $("[data-sheet-name]", ficha).textContent = p.nombre;
-      $("[data-sheet-desc]", ficha).textContent = p.descripcion || "";
-      $("[data-sheet-price]", ficha).textContent = precioTexto(p.precio);
-
-      var nota = $("[data-sheet-note]", ficha);
-      if (nota) {
-        nota.textContent = p.nota || "";
-        nota.hidden = !p.nota;
-      }
-
-      var tags = $("[data-sheet-tags]", ficha);
-      if (tags) {
-        var dieta = etiquetasDieta(p);
-        tags.innerHTML = dieta.map(function (t) {
-          return '<li class="tag tag-diet">' + esc(ETIQUETAS[t].nombre) + "</li>";
-        }).join("");
-        tags.hidden = dieta.length === 0;
-      }
-
-      ficha.showModal();
+      dialogEl.showModal();
       /* Un frame de margen para que la transición de entrada se vea. */
-      requestAnimationFrame(function () { ficha.classList.add("is-open"); });
+      requestAnimationFrame(function () { dialogEl.classList.add("is-open"); });
     }
 
     function cerrar() {
-      ficha.classList.remove("is-open");
-      var tarjeta = $(".sheet-card", ficha);
+      dialogEl.classList.remove("is-open");
+      var tarjeta = $(".sheet-card", dialogEl);
       var listo = false;
 
       function fin() {
         if (listo) return;
         listo = true;
-        ficha.close();
+        dialogEl.close();
         if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
       }
 
@@ -824,24 +730,20 @@
       setTimeout(fin, 420);                 // red de seguridad
     }
 
-    document.addEventListener("click", function (e) {
-      var disparador = e.target.closest("[data-abrir]");
-      if (disparador) { abrir(disparador.getAttribute("data-abrir")); return; }
-      if (e.target.closest("[data-sheet-close]")) cerrar();
-    });
-
     /* Tocar fuera de la tarjeta cierra. */
-    ficha.addEventListener("click", function (e) {
-      if (e.target === ficha) cerrar();
+    dialogEl.addEventListener("click", function (e) {
+      if (e.target === dialogEl) cerrar();
     });
 
     /* Escape: lo maneja el navegador, pero queremos la animación de salida. */
-    ficha.addEventListener("cancel", function (e) {
+    dialogEl.addEventListener("cancel", function (e) {
       e.preventDefault();
       cerrar();
     });
 
-    iniciarArrastre(ficha, cerrar);
+    iniciarArrastre(dialogEl, cerrar);
+
+    return { abrir: abrir, cerrar: cerrar };
   }
 
   /* Arrastrar la hoja hacia abajo para cerrarla.
@@ -849,12 +751,12 @@
      · El seguimiento va en window, no en el asa: apenas el dedo baja unos
        píxeles ya salió de esa franja y dejaríamos de recibir eventos.
      · No usamos setPointerCapture, porque redirigiría los eventos al asa y un
-       toque en la "X" nunca llegaría a su propio botón. */
+       toque en algún botón de la cabecera (cerrar) nunca llegaría al suyo. */
   var UMBRAL_ARRASTRE = 6;      // px de movimiento para tomarlo como gesto
-  var UMBRAL_CIERRE = 90;       // px arrastrados para que la ficha se cierre
+  var UMBRAL_CIERRE = 90;       // px arrastrados para que la hoja se cierre
 
   function iniciarArrastre(ficha, cerrar) {
-    var asa = $("[data-sheet-grab]", ficha);
+    var asa = $(".sheet-grab", ficha);
     var tarjeta = $(".sheet-card", ficha);
     if (!asa || !tarjeta) return;
 
@@ -862,7 +764,7 @@
 
     asa.addEventListener("pointerdown", function (e) {
       if (window.matchMedia("(min-width: 720px)").matches) return;  // en escritorio es tarjeta
-      if (e.target.closest("[data-sheet-close]")) return;           // el botón X hace lo suyo
+      if (e.target.closest("button")) return;                       // los botones de la cabecera hacen lo suyo
       activo = true;
       gesto = false;
       puntero = e.pointerId;
@@ -896,6 +798,75 @@
 
     window.addEventListener("pointerup", soltar);
     window.addEventListener("pointercancel", soltar);
+  }
+
+
+  /* ========================================================================
+     Ficha de producto
+     ======================================================================== */
+  function iniciarFicha() {
+    if (!businessConfig.enableProductModal) return;
+
+    var ficha = $("[data-sheet]");
+    var hoja = crearHoja(ficha);
+    if (!hoja) return;
+
+    function abrir(id) {
+      var p = productoPorId[id];
+      if (!p) return;
+
+      var img = $("[data-sheet-img]", ficha);
+      var figura = $("[data-sheet-figure]", ficha);
+      if (img) {
+        if (p.imagen) {
+          img.src = p.imagen;
+          img.alt = p.nombre;
+          if (figura) figura.hidden = false;
+        } else if (figura) {
+          figura.hidden = true;
+        }
+      }
+
+      $("[data-sheet-cat]", ficha).textContent = nombreCategoria(p.categoria);
+      $("[data-sheet-name]", ficha).textContent = p.nombre;
+      $("[data-sheet-desc]", ficha).textContent = p.descripcion || "";
+      $("[data-sheet-price]", ficha).textContent = precioTexto(p.precio);
+
+      var nota = $("[data-sheet-note]", ficha);
+      if (nota) {
+        nota.textContent = p.nota || "";
+        nota.hidden = !p.nota;
+      }
+
+      var tags = $("[data-sheet-tags]", ficha);
+      if (tags) {
+        var dieta = etiquetasDieta(p);
+        tags.innerHTML = dieta.map(function (t) {
+          return '<li class="tag tag-diet">' + esc(ETIQUETAS[t].nombre) + "</li>";
+        }).join("");
+        tags.hidden = dieta.length === 0;
+      }
+
+      var pedidoBox = $("[data-sheet-order]", ficha);
+      var stepperBox = $("[data-sheet-stepper]", ficha);
+      if (pedidoBox && stepperBox) {
+        if (PEDIDOS_ACTIVOS) {
+          stepperBox.dataset.id = id;
+          stepperBox.innerHTML = plantillaStepper(id);
+          pedidoBox.hidden = false;
+        } else {
+          pedidoBox.hidden = true;
+        }
+      }
+
+      hoja.abrir();
+    }
+
+    document.addEventListener("click", function (e) {
+      var disparador = e.target.closest("[data-abrir]");
+      if (disparador) { abrir(disparador.getAttribute("data-abrir")); return; }
+      if (e.target.closest("[data-sheet-close]")) hoja.cerrar();
+    });
   }
 
 
@@ -980,9 +951,74 @@
 
 
   /* ========================================================================
+     Intro — portada de apertura, una sola vez por pestaña
+     ------------------------------------------------------------------------
+     Sin JavaScript (o mientras arranca) la intro es una sección más, arriba
+     de todo: "Explorar la carta" es un link común a #inicio y funciona
+     igual, sólo que sin la animación. La clase "js-intro" que ya puso el
+     script del <head> es lo que la convierte en pantalla completa; acá sólo
+     resolvemos la salida prolija hacia el menú y guardamos que ya se vio.
+     ======================================================================== */
+  var CLAVE_INTRO = "mutarIntroVista";
+
+  function iniciarIntro() {
+    var intro = $("[data-intro]");
+    var boton = intro && $("[data-intro-cta]", intro);
+    if (!intro || !boton) return;
+
+    boton.addEventListener("click", function (e) {
+      e.preventDefault();
+      try { sessionStorage.setItem(CLAVE_INTRO, "1"); } catch (err) {}
+
+      intro.classList.add("is-leaving");
+
+      var listo = false;
+      function fin() {
+        if (listo) return;
+        listo = true;
+        intro.hidden = true;
+      }
+      intro.addEventListener("transitionend", fin, { once: true });
+      setTimeout(fin, 650);            // red de seguridad
+    });
+  }
+
+
+  /* ========================================================================
+     Categorías: degradado de "hay más para el costado"
+     ------------------------------------------------------------------------
+     Sólo se ve del lado donde realmente falta deslizar. Si todas las
+     categorías entran en pantalla, no se dibuja ningún degradado.
+     ======================================================================== */
+  function iniciarDesvanecidoCategorias() {
+    var riel = $("[data-catbar]");
+    if (!riel) return;
+
+    var pendiente = false;
+    function revisar() {
+      pendiente = false;
+      var max = riel.scrollWidth - riel.clientWidth;
+      riel.classList.toggle("can-scroll-left", riel.scrollLeft > 4);
+      riel.classList.toggle("can-scroll-right", riel.scrollLeft < max - 4);
+    }
+
+    riel.addEventListener("scroll", function () {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(revisar);
+    }, { passive: true });
+    window.addEventListener("resize", revisar);
+
+    revisar();
+  }
+
+
+  /* ========================================================================
      Arranque
      ======================================================================== */
   function arrancar() {
+    safe(iniciarIntro, "iniciarIntro");
+
     safe(montarAvisoDemo, "montarAvisoDemo");
     safe(montarEnlaces, "montarEnlaces");
     safe(montarPie, "montarPie");
@@ -995,8 +1031,10 @@
 
     safe(iniciarBuscador, "iniciarBuscador");
     safe(iniciarCategorias, "iniciarCategorias");
+    safe(iniciarDesvanecidoCategorias, "iniciarDesvanecidoCategorias");
     safe(iniciarSpy, "iniciarSpy");
     safe(iniciarFicha, "iniciarFicha");
+    safe(iniciarPedido, "iniciarPedido");
     safe(iniciarVolverArriba, "iniciarVolverArriba");
     safe(iniciarFallbackImagenes, "iniciarFallbackImagenes");
     safe(iniciarApariciones, "iniciarApariciones");
